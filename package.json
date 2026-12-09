@@ -5,5 +5,12 @@
   "packageManager": "pnpm@11.25.0",
   "engines": {
     "node": ">=24.20.0 <25"
+  },
+  "scripts": {
+    "dev:api": "pnpm --filter ./apps/api run start:dev",
+    "build:api": "pnpm --filter ./apps/api run build",
+    "lint:api": "pnpm --filter ./apps/api run lint",
+    "test:api": "pnpm --filter ./apps/api run test",
+    "test:api:e2e": "pnpm --filter ./apps/api run test:e2e"
   }
 }
