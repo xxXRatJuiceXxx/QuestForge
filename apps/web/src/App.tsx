@@ -4,9 +4,33 @@ import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
 import './App.css'
 
+type ApiStatus = "idle" | "loading" | "success" | "error";
+
 function App() {
   const [count, setCount] = useState(0)
+  const [apiStatus, setApiStatus] = useState<ApiStatus>("idle")
+  async function handleCheckHealth() {
+    setApiStatus('loading');
 
+    try {
+      const response = await fetch('/api/health');
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      if (data.status !== 'ok') {
+        throw new Error('Неожиданный ответ API');
+      }
+
+      setApiStatus('success');
+    } catch (error) {
+      console.error('Ошибка проверки API:', error);
+      setApiStatus('error');
+    }
+  }
   return (
     <>
       <section id="center">
@@ -40,12 +64,6 @@ function App() {
           <h2>Documentation</h2>
           <p>Your questions, answered</p>
           <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
             <li>
               <a href="https://react.dev/" target="_blank">
                 <img className="button-icon" src={reactLogo} alt="" />
@@ -115,8 +133,23 @@ function App() {
 
       <div className="ticks"></div>
       <section id="spacer"></section>
+      <button
+          onClick={handleCheckHealth}
+          disabled={apiStatus === 'loading'}
+      >
+        Проверить API
+      </button>
+
+      <p role="status">
+        {apiStatus === 'idle' && 'Проверка ещё не выполнялась'}
+        {apiStatus === 'loading' && 'Проверяем соединение…'}
+        {apiStatus === 'success' && 'API доступен'}
+        {apiStatus === 'error' && 'Не удалось проверить API'}
+      </p>
     </>
   )
 }
 
 export default App
+
+
