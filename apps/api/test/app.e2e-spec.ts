@@ -29,6 +29,36 @@ describe('AppController (e2e)', () => {
         .expect({ status: 'ok' });
   });
 
+  it('/users (GET)', () => {
+    return request(app.getHttpServer())
+      .get('/users')
+      .expect(200)
+        .expect([
+          {
+            "id": "demo-user",
+            "displayName": "Игрок"
+          }
+        ]);
+  });
+
+  it(`/users/demo-user (GET)`, () => {
+    return request(app.getHttpServer())
+      .get('/users/demo-user')
+      .expect(200)
+        .expect(
+          {
+            "id": "demo-user",
+            "displayName": "Игрок"
+          }
+        );
+  });
+
+  it(`/users/demo (GET)`, () => {
+    return request(app.getHttpServer())
+      .get('/users/demo')
+      .expect(404)
+  });
+
   afterEach(async () => {
     await app.close();
   });
