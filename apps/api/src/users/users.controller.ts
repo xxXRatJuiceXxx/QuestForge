@@ -1,19 +1,25 @@
-import {Controller, Get, NotFoundException, Param} from '@nestjs/common';
-import {UsersService} from "./users.service.js";
+import { Body, Controller, Get, NotFoundException, Param, Post } from '@nestjs/common';
+import { UsersService } from '@api/users/users.service.js';
+import { User } from '@api/users/user.type.js';
 
-@Controller("users")
+@Controller('users')
 export class UsersController {
-    constructor(private readonly usersService: UsersService) {}
+  constructor(private readonly usersService: UsersService) {}
 
-    @Get()
-    findAll() {
-        return this.usersService.findAll();
-    }
+  @Get()
+  findAllUsers() {
+    return this.usersService.findAllUsers();
+  }
 
-    @Get(':id')
-    findOne(@Param('id') id: string) {
-        const result = this.usersService.findOne(id);
-        if (!result) throw new NotFoundException('Пользователь не найден');
-        return result;
-    }
+  @Get(':id')
+  findUserById(@Param('id') id: string) {
+    const result = this.usersService.findUserById(id);
+    if (!result) throw new NotFoundException('Пользователь не найден');
+    return result;
+  }
+
+  @Post()
+  createUser(@Body() user: Omit<User, 'id'>) {
+    return this.usersService.createUser(user);
+  }
 }

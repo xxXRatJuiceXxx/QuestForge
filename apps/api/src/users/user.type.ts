@@ -1,4 +1,4 @@
 export type User = {
-    id: string;
-    displayName: string;
-}
+  id: string;
+  displayName: string;
+};

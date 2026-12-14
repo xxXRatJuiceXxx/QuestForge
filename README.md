@@ -15,20 +15,21 @@ QuestForge — многопользовательская платформа д�
 - Unit- и e2e-тесты backend.
 - Сборка и lint обоих приложений.
 - Preview компонентов через React Buddy на отдельном порту.
+- GitHub Actions для автоматических проверок.
 
 Текущий health endpoint подтверждает доступность HTTP-приложения. Проверок базы данных и других зависимостей в нём пока нет.
 
 ## Технологии
 
-| Область | Уже подключено |
-|---|---|
-| Frontend | React, TypeScript, Vite |
-| Backend | Node.js, NestJS, TypeScript |
-| Проверки | Vitest, Supertest, Oxlint; Prettier настроен в backend |
-| Workspace | pnpm, общий lockfile |
-| Инструменты UI | React Buddy |
+| Область        | Уже подключено                      |
+| -------------- | ----------------------------------- |
+| Frontend       | React, TypeScript, Vite             |
+| Backend        | Node.js, NestJS, TypeScript         |
+| Проверки       | Vitest, Supertest, ESLint, Prettier |
+| Workspace      | pnpm, общий lockfile                |
+| Инструменты UI | React Buddy                         |
 
-Планируемые технологии: PostgreSQL, Prisma, Redis, Socket.IO, BullMQ, OpenAPI, TanStack Query, Redux Toolkit, Tailwind CSS, React Flow, Storybook, Docker и GitHub Actions. Их подключение выполняется отдельными задачами; этот список не означает, что они уже настроены.
+Планируемые технологии: PostgreSQL, Prisma, Redis, Socket.IO, BullMQ, OpenAPI, TanStack Query, Redux Toolkit, Tailwind CSS, React Flow, Storybook и Docker. Их подключение выполняется отдельными задачами; этот список не означает, что они уже настроены.
 
 Планируемые продуктовые возможности: авторизация и сессии, профили и друзья, чаты, игровые комнаты, конструктор персонажей, редактор квестов, серверный движок сценариев, инвентарь и уведомления.
 
@@ -81,7 +82,7 @@ pnpm run dev:api
 Ожидаемый ответ:
 
 ```json
-{"status":"ok"}
+{ "status": "ok" }
 ```
 
 Маршрут `GET /` намеренно отсутствует и возвращает `404`.
@@ -102,10 +103,10 @@ pnpm run dev:web
 
 ### Порты и proxy
 
-| Процесс | Адрес по умолчанию | Назначение |
-|---|---|---|
-| NestJS | `http://localhost:3000` | Backend, маршрут `/health` |
-| Vite | `http://127.0.0.1:5173` | Обычное frontend-приложение |
+| Процесс                     | Адрес по умолчанию      | Назначение                        |
+| --------------------------- | ----------------------- | --------------------------------- |
+| NestJS                      | `http://localhost:3000` | Backend, маршрут `/health`        |
+| Vite                        | `http://127.0.0.1:5173` | Обычное frontend-приложение       |
 | Vite в режиме `ide-preview` | `http://127.0.0.1:5174` | Preview компонентов в React Buddy |
 
 Frontend вызывает относительный URL `/api/health`. В `apps/web/vite.config.ts` proxy направляет запрос на `http://localhost:3000` и удаляет префикс `/api`.
@@ -128,11 +129,11 @@ Backend читает `PORT` из окружения процесса, а при 
 
 Укажи в настройках React Buddy:
 
-| Параметр | Значение |
-|---|---|
-| Package.json | `apps/web/package.json` |
-| Script | `dev:preview` |
-| URL | `http://127.0.0.1:5174/` |
+| Параметр     | Значение                 |
+| ------------ | ------------------------ |
+| Package.json | `apps/web/package.json`  |
+| Script       | `dev:preview`            |
+| URL          | `http://127.0.0.1:5174/` |
 
 Обычно сервер preview запускает сам React Buddy. Для ручного диагностического запуска доступна команда:
 
@@ -150,18 +151,46 @@ pnpm --filter ./apps/web run dev:preview
 
 ## Проверки
 
-| Команда из корня | Действие |
-|---|---|
-| `pnpm run build:api` | Сборка backend |
-| `pnpm run build:web` | Проверка TypeScript и сборка frontend |
-| `pnpm run lint:api` | Lint backend |
-| `pnpm run lint:web` | Lint frontend |
-| `pnpm run test:api` | Unit-тесты backend |
+| Команда из корня        | Действие                                         |
+| ----------------------- | ------------------------------------------------ |
+| `pnpm run build:api`    | Сборка backend                                   |
+| `pnpm run build:web`    | Проверка TypeScript и сборка frontend            |
+| `pnpm run lint:api`     | Lint backend                                     |
+| `pnpm run lint:web`     | Lint frontend                                    |
+| `pnpm run test:api`     | Unit-тесты backend                               |
 | `pnpm run test:api:e2e` | E2e-тесты backend через тестовое HTTP-приложение |
 
 Для текущих e2e-тестов не требуется заранее запускать backend на порту `3000`: тесты создают и закрывают собственное приложение.
 
-Frontend-тесты и запуск проверок в CI пока не настроены.
+Frontend-тесты пока не настроены. Проверки CI настроены в .github/workflows/ci.yml.
+
+## Кодстайл и импорты
+
+Общие настройки: `eslint.config.mjs`, `.prettierrc.json` и `.editorconfig` в корне. ESLint проверяет код и запускает Prettier как правило с уровнем `error`. Oxlint заменён на ESLint.
+
+Стиль: 2 пробела, одинарные кавычки JS/TS, точки с запятой, пробелы в фигурных скобках, trailingComma all и LF. `printWidth: 170` — ориентир переноса, а не строгий предел длины каждой строки.
+
+Импорты исходников используют полный путь от src, включая имя файла:
+
+```ts
+import { UsersService } from '@api/users/users.service.js';
+import App from '@web/App.tsx';
+```
+
+Относительные статические и динамические импорты запрещены ESLint. Backend сохраняет расширение .js для ESM. Алиасы заданы в tsconfig; Nest CLI преобразует их при сборке и в watch-режиме, Vite и Vitest разрешают через resolve.tsconfigPaths. Сам Node.js настройки paths не читает: backend собираем через nest build.
+
+```powershell
+pnpm run lint
+pnpm run lint:fix
+pnpm run format:check
+pnpm run format
+```
+
+lint проверяет оба приложения, lint:fix исправляет доступные ESLint ошибки и оформление, format форматирует также JSON, CSS, YAML и Markdown. Импорты на алиасы заменяются вручную или средствами IDE.
+
+В WebStorm включи **Settings → Languages & Frameworks → JavaScript → Code Quality Tools → ESLint → Automatic ESLint configuration** и, при желании, **Run eslint --fix on save**. Открывай корень workspace. Если диагностики нет, проверь инспекцию ESLint и использование корневого node_modules/eslint.
+
+Инструменты ESLint используют корневой TypeScript 6, поддерживаемый typescript-eslint. Сборка каждого приложения использует его собственную версию TypeScript; frontend остаётся на TypeScript 7.
 
 ## Структура репозитория
 
@@ -188,10 +217,10 @@ QuestForge/
 - [Индекс ADR и правила их ведения](docs/adr/README.md).
 - [ADR-0001: Monorepo на pnpm workspace](docs/adr/0001-pnpm-workspace-monorepo.md).
 - [ADR-0002: Модульный монолит на NestJS](docs/adr/0002-nestjs-modular-monolith.md).
+- [ADR-0003: Единый кодстайл и алиасы импортов](docs/adr/0003-code-style-and-import-aliases.md).
 
 ## Следующие задачи Sprint 0
 
-- Настроить GitHub Actions для сборки, lint и backend-тестов.
 - Поднять PostgreSQL через Docker Compose и подключить Prisma.
 - Добавить инструкцию работы с БД и миграциями после реализации.
 
