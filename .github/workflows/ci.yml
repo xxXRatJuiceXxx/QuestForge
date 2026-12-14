@@ -33,6 +33,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Generate Prisma Client
+        run: pnpm --filter ./apps/api exec prisma generate
+        env:
+          DATABASE_URL: postgresql://questforge:ci-placeholder@127.0.0.1:5432/questforge?schema=public
+
       - name: Check formatting
         run: pnpm format:check
 

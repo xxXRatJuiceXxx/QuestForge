@@ -1,0 +1,17 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id          String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  displayName String @map("display_name")
+
+  @@map("users")
+}

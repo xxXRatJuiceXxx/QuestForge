@@ -7,7 +7,9 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import prettierRecommended from 'eslint-plugin-prettier/recommended';
 
 export default defineConfig(
-  { ignores: ['**/node_modules/**', '**/dist/**', '**/build/**', '**/coverage/**', '**/*.tsbuildinfo'] },
+  {
+    ignores: ['**/node_modules/**', '**/dist/**', '**/build/**', '**/coverage/**', '**/*.tsbuildinfo', 'apps/api/src/generated/prisma/**'],
+  },
   {
     files: ['**/*.{js,mjs,cjs}'],
     extends: [js.configs.recommended],

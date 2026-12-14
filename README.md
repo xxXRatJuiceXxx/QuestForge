@@ -17,6 +17,7 @@ QuestForge — многопользовательская платформа д�
 - Preview компонентов через React Buddy на отдельном порту.
 - GitHub Actions для автоматических проверок.
 - PostgreSQL 18 в Docker Compose с healthcheck и именованным volume.
+- Prisma 7.10.1: схема User, миграции и генерация клиента.
 
 Текущий health endpoint подтверждает доступность HTTP-приложения. Проверок базы данных и других зависимостей в нём пока нет.
 
@@ -30,7 +31,7 @@ QuestForge — многопользовательская платформа д�
 | Workspace      | pnpm, общий lockfile                |
 | Инструменты UI | React Buddy                         |
 
-Планируемые технологии: Prisma, Redis, Socket.IO, BullMQ, OpenAPI, TanStack Query, Redux Toolkit, Tailwind CSS, React Flow, Storybook. Их подключение выполняется отдельными задачами; этот список не означает, что они уже настроены.
+Планируемые технологии: Redis, Socket.IO, BullMQ, OpenAPI, TanStack Query, Redux Toolkit, Tailwind CSS, React Flow, Storybook. Их подключение выполняется отдельными задачами; этот список не означает, что они уже настроены.
 
 Планируемые продуктовые возможности: авторизация и сессии, профили и друзья, чаты, игровые комнаты, конструктор персонажей, редактор квестов, серверный движок сценариев, инвентарь и уведомления.
 
@@ -149,7 +150,50 @@ docker compose down удаляет контейнеры и сеть проект
 
 POSTGRES_USER, POSTGRES_PASSWORD и POSTGRES_DB применяются для инициализации пустого хранилища. Изменение .env не меняет пользователя, пароль и базу в уже созданном PostgreSQL. Изменение основной версии образа требует отдельного плана обновления данных.
 
-Prisma и подключение NestJS к PostgreSQL пока не реализованы. Пользователи хранятся в памяти backend; текущие backend-тесты и маршрут /health не обращаются к этой БД.
+Схема Prisma и миграции настроены; подключение NestJS к БД ещё предстоит. Пользователи хранятся в памяти backend; текущие backend-тесты и маршрут /health не обращаются к этой БД.
+
+### Prisma: схема, миграции и генерация клиента
+
+Prisma установлена в apps/api. Схема находится в apps/api/prisma/schema.prisma, конфигурация CLI — в apps/api/prisma.config.ts. Конфигурация явно загружает корневой .env независимо от текущей рабочей директории.
+
+В .env.example добавлен DATABASE_URL. В локальном .env укажи строку подключения с фактическими именем пользователя, паролем и базой. Спецсимволы в компонентах URL должны быть закодированы. Изменение POSTGRES_PASSWORD в .env не меняет пароль уже инициализированного PostgreSQL.
+
+После клонирования, установки зависимостей и настройки .env:
+
+```powershell
+docker compose up -d --wait postgres
+pnpm --filter ./apps/api exec prisma validate
+pnpm --filter ./apps/api exec prisma migrate deploy
+pnpm --filter ./apps/api exec prisma generate
+pnpm --filter ./apps/api exec prisma migrate status
+```
+
+migrate deploy применяет сохранённые в Git миграции. generate создаёт TypeScript-клиент из схемы и не изменяет структуру БД. Генерацию нужно повторять после изменения моделей или получения изменений схемы из другой ветки.
+
+Для разработки новой миграции сначала измени schema.prisma, затем создай SQL для ревью:
+
+```powershell
+pnpm --filter ./apps/api exec prisma format
+pnpm --filter ./apps/api exec prisma validate
+pnpm --filter ./apps/api exec prisma migrate dev --name describe_change --create-only
+```
+
+После проверки созданного migration.sql примени миграцию и обнови клиент:
+
+```powershell
+pnpm --filter ./apps/api exec prisma migrate dev
+pnpm --filter ./apps/api exec prisma generate
+```
+
+migrate dev использует дополнительную shadow database для проверки истории и обнаружения расхождений схемы. Локальный пользователь из Docker-образа имеет необходимые права. Эту команду используем для разработки; для применения готовых миграций используется migrate deploy.
+
+В Git хранятся schema.prisma, prisma.config.ts, вся папка migrations и lockfile зависимостей. Уже применённые миграции сохраняем без изменений. В текущей истории первая миграция пустая, следующая создаёт таблицу users; обе уже применены.
+
+Клиент генерируется в apps/api/src/generated/prisma. Каталог исключён из Git, ESLint и Prettier, но входит в сборку TypeScript. Сгенерированный код вручную не редактируется.
+
+В GitHub Actions клиент генерируется перед проверками с техническим DATABASE_URL. Генерация не подключается к БД; проверка миграций и запросов к PostgreSQL в CI пока не настроена. pnpm-workspace.yaml явно разрешает установочные скрипты prisma и @prisma/engines.
+
+Таблица users содержит UUID-первичный ключ с DEFAULT gen_random_uuid() и обязательный display_name. В Prisma поле называется displayName, имя столбца задано через @map. Пользователи backend пока хранятся в памяти; подключение NestJS к Prisma — следующий этап.
 
 ### Backend
 
@@ -302,12 +346,11 @@ QuestForge/
 - [ADR-0001: Monorepo на pnpm workspace](docs/adr/0001-pnpm-workspace-monorepo.md).
 - [ADR-0002: Модульный монолит на NestJS](docs/adr/0002-nestjs-modular-monolith.md).
 - [ADR-0003: Единый кодстайл и алиасы импортов](docs/adr/0003-code-style-and-import-aliases.md).
+- [ADR-0004: PostgreSQL и Prisma в backend](docs/adr/0004-postgresql-and-prisma.md).
 
 ## Следующие задачи Sprint 0
 
-- Подключить Prisma и создать первую миграцию.
 - Подключить NestJS к PostgreSQL и перенести хранение пользователей из памяти в БД.
-- Дополнить документацию командами миграций после реализации.
 - Добавить запуск e2e-тестов в GitHub Actions.
 
 Критерий завершения Sprint 0: проект разворачивается по инструкции, проходит автоматические проверки в CI и запускается с базой данных. Регистрация пользователей — первая планируемая продуктовая задача следующего этапа.

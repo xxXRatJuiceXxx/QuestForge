@@ -19,3 +19,5 @@ coverage/
 
 # Local IDE settings
 .idea/
+
+apps/api/src/generated/prisma/
