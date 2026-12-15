@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { User } from '@api/users/user.type.js';
 import { PrismaService } from '@api/database/prisma.service.js';
+import { UserDto } from '@api/schemas/userSchema.js';
 
 @Injectable()
 export class UsersService {
@@ -14,7 +14,7 @@ export class UsersService {
     return this.prisma.user.findUnique({ where: { id } });
   }
 
-  createUser(user: Omit<User, 'id'>) {
-    return this.prisma.user.create({ data: { displayName: user.displayName, email: user.email } });
+  createUser(user: UserDto) {
+    return this.prisma.user.create({ data: { displayName: user.displayName } });
   }
 }
