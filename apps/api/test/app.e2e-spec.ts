@@ -8,6 +8,7 @@ import { PrismaService } from '@api/database/prisma.service.js';
 
 describe('AppController (e2e)', () => {
   let app: INestApplication<App>;
+  let prisma: PrismaService;
 
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -16,6 +17,15 @@ describe('AppController (e2e)', () => {
 
     app = moduleFixture.createNestApplication();
     await app.init();
+    prisma = app.get(PrismaService);
+
+    const [connection] = await prisma.$queryRaw<Array<{ database: string }>>`SELECT current_database() AS database`;
+
+    if (connection?.database !== 'questforge_test') {
+      throw new Error('Очистка разрешена только в questforge_test');
+    }
+
+    await prisma.user.deleteMany();
   });
 
   it('/ (GET)', () => {
