@@ -1,6 +1,7 @@
 import { Body, Controller, Get, NotFoundException, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import { UsersService } from '@api/users/users.service.js';
-import { User } from '@api/users/user.type.js';
+import { createUserSchema } from '@api/schemas/userSchema.js';
+import { z } from 'zod';
 
 @Controller('users')
 export class UsersController {
@@ -19,7 +20,7 @@ export class UsersController {
   }
 
   @Post()
-  async createUser(@Body() user: Omit<User, 'id'>) {
+  async createUser(@Body({ schema: createUserSchema }) user: z.infer<typeof createUserSchema>) {
     return await this.usersService.createUser(user);
   }
 }
