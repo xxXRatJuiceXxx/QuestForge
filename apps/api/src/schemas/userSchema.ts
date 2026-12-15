@@ -1,13 +1,15 @@
 import { z } from 'zod';
 
 export const createUserSchema = z.object({
-  displayName: z.string().min(3).trim().nonempty(),
+  displayName: z.string().trim().nonempty(),
 });
+
+const emailSchema = z.string().trim().toLowerCase().pipe(z.email());
 
 export type UserDto = z.infer<typeof createUserSchema>;
 
 export const userRegisterSchema = createUserSchema.extend({
-  email: z.email().min(3).trim().lowercase(),
+  email: emailSchema,
   password: z.string().min(15).max(128),
 });
 
