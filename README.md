@@ -430,6 +430,10 @@ QuestForge/
 - [ADR-0003: Единый кодстайл и алиасы импортов](docs/adr/0003-code-style-and-import-aliases.md).
 - [ADR-0004: PostgreSQL и Prisma в backend](docs/adr/0004-postgresql-and-prisma.md).
 
+## План разработки
+
+[План до первого игрового сценария](docs/product-roadmap.md): цельные задачи от завершения Sprint 0 до регистрации, приключений, редактора и прохождения.
+
 ## Следующие задачи Sprint 0
 
 - Добавить runtime-валидацию тела POST /users.
