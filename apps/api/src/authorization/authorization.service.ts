@@ -6,7 +6,7 @@ import { User } from '@api/users/user.type.js';
 export class AuthorizationService {
   constructor(private userService: UsersService) {}
 
-  register(user: User) {
+  register(user: Omit<User, 'id'>) {
     return this.userService.createUser(user);
   }
 }
