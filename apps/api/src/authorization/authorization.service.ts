@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotImplementedException } from '@nestjs/common';
 import { UsersService } from '@api/users/users.service.js';
 import { RegisterUserDto } from '@api/schemas/userSchema.js';
 
@@ -7,6 +7,6 @@ export class AuthorizationService {
   constructor(private userService: UsersService) {}
 
   register(user: RegisterUserDto) {
-    return this.userService.createUser(user);
+    throw new NotImplementedException('Registration is not implemented yet');
   }
 }
