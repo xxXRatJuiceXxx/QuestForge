@@ -1,20 +1,23 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@api/database/prisma.service.js';
-import { UserDto } from '@api/schemas/userSchema.js';
+import type { UserDto } from '@api/schemas/userSchema.js';
+import { publicUserSelect } from '@api/users/user.projection.js';
 
 @Injectable()
 export class UsersService {
   constructor(private prisma: PrismaService) {}
 
   findAllUsers() {
-    return this.prisma.user.findMany();
+    return this.prisma.user.findMany({
+      select: publicUserSelect,
+    });
   }
 
   findUserById(id: string) {
-    return this.prisma.user.findUnique({ where: { id } });
+    return this.prisma.user.findUnique({ select: publicUserSelect, where: { id } });
   }
 
   createUser(user: UserDto) {
-    return this.prisma.user.create({ data: { displayName: user.displayName } });
+    return this.prisma.user.create({ select: publicUserSelect, data: { displayName: user.displayName } });
   }
 }
