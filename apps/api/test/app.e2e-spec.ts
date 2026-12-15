@@ -4,6 +4,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '@api/app.module.js';
+import { PrismaService } from '@api/database/prisma.service.js';
 
 describe('AppController (e2e)', () => {
   let app: INestApplication<App>;
@@ -77,6 +78,12 @@ describe('AppController (e2e)', () => {
     expect(createdUser).toEqual({ id: expect.any(String), displayName });
     expect(createdUser.id).not.toBe(clientId);
     expect(createdUser.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+  });
+
+  it('connects to questforge_test through Prisma', async () => {
+    const prisma = app.get(PrismaService);
+    const [connection] = await prisma.$queryRaw<Array<{ database: string }>>`SELECT current_database() AS database`;
+    expect(connection?.database).toBe('questforge_test');
   });
 
   afterEach(async () => {
