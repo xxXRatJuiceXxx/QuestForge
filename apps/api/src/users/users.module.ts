@@ -7,5 +7,6 @@ import { PrismaModule } from '@api/database/prisma.module.js';
   imports: [PrismaModule],
   controllers: [UsersController],
   providers: [UsersService],
+  exports: [UsersService],
 })
 export class UsersModule {}
