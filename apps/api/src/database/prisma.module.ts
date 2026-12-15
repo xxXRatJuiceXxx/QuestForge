@@ -1,6 +1,7 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { PrismaService } from '@api/database/prisma.service.js';
 
+@Global()
 @Module({
   imports: [],
   exports: [PrismaService],

@@ -1,27 +1,20 @@
 import { Injectable } from '@nestjs/common';
 import type { User } from '@api/users/user.type.js';
-import { randomUUID } from 'crypto';
+import { PrismaService } from '@api/database/prisma.service.js';
 
 @Injectable()
 export class UsersService {
-  private readonly users: User[] = [
-    {
-      id: 'demo-user',
-      displayName: 'Игрок',
-    },
-  ];
+  constructor(private prisma: PrismaService) {}
 
-  findAllUsers(): User[] {
-    return this.users;
+  findAllUsers() {
+    return this.prisma.user.findMany();
   }
 
-  findUserById(id: string): User | undefined {
-    return this.findAllUsers().find(({ id: userId }) => userId === id);
+  findUserById(id: string) {
+    return this.prisma.user.findUnique({ where: { id } });
   }
 
   createUser(user: Omit<User, 'id'>) {
-    const newUser = { id: randomUUID(), displayName: user.displayName };
-    this.users.push(newUser);
-    return newUser;
+    return this.prisma.user.create({ data: { displayName: user.displayName } });
   }
 }

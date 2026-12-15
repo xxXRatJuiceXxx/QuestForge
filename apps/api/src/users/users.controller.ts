@@ -1,4 +1,4 @@
-import { Body, Controller, Get, NotFoundException, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, NotFoundException, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import { UsersService } from '@api/users/users.service.js';
 import { User } from '@api/users/user.type.js';
 
@@ -7,19 +7,19 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  findAllUsers() {
-    return this.usersService.findAllUsers();
+  async findAllUsers() {
+    return await this.usersService.findAllUsers();
   }
 
   @Get(':id')
-  findUserById(@Param('id') id: string) {
-    const result = this.usersService.findUserById(id);
+  async findUserById(@Param('id', ParseUUIDPipe) id: string) {
+    const result = await this.usersService.findUserById(id);
     if (!result) throw new NotFoundException('Пользователь не найден');
     return result;
   }
 
   @Post()
-  createUser(@Body() user: Omit<User, 'id'>) {
-    return this.usersService.createUser(user);
+  async createUser(@Body() user: Omit<User, 'id'>) {
+    return await this.usersService.createUser(user);
   }
 }
