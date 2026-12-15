@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@api/database/prisma.service.js';
-import type { UserDto } from '@api/schemas/userSchema.js';
+import { CreateRegisteredUserData, UserDto } from '@api/schemas/userSchema.js';
 import { publicUserSelect } from '@api/users/user.projection.js';
 
 @Injectable()
@@ -19,5 +19,16 @@ export class UsersService {
 
   createUser(user: UserDto) {
     return this.prisma.user.create({ select: publicUserSelect, data: { displayName: user.displayName } });
+  }
+
+  createRegisteredUser(user: CreateRegisteredUserData) {
+    return this.prisma.user.create({
+      select: publicUserSelect,
+      data: {
+        displayName: user.displayName,
+        email: user.email,
+        passwordHash: user.passwordHash,
+      },
+    });
   }
 }

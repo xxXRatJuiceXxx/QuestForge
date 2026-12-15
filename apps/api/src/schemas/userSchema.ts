@@ -13,4 +13,10 @@ export const userRegisterSchema = createUserSchema.extend({
   password: z.string().min(15).max(128),
 });
 
+export const registerUserDataSchema = userRegisterSchema.omit({ password: true }).extend({
+  passwordHash: z.string(),
+});
+
 export type RegisterUserDto = z.infer<typeof userRegisterSchema>;
+
+export type CreateRegisteredUserData = z.infer<typeof registerUserDataSchema>;

@@ -1,4 +1,4 @@
-import { Injectable, NotImplementedException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { UsersService } from '@api/users/users.service.js';
 import { RegisterUserDto } from '@api/schemas/userSchema.js';
 import { PasswordHasher } from '@nestjs/authentication';
@@ -10,7 +10,12 @@ export class AuthorizationService {
     private readonly passwordHasher: PasswordHasher,
   ) {}
 
-  register(user: RegisterUserDto) {
-    throw new NotImplementedException('Registration is not implemented yet');
+  async register(user: RegisterUserDto) {
+    const passwordHash = await this.passwordHasher.hash(user.password);
+    return this.userService.createRegisteredUser({
+      displayName: user.displayName,
+      email: user.email,
+      passwordHash,
+    });
   }
 }
