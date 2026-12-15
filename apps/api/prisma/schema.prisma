@@ -7,11 +7,17 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
+
 model User {
-  id          String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  displayName String @map("display_name")
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at")
+  displayName  String   @map("display_name")
+  email        String?  @unique
+  passwordHash String?  @map("password_hash")
 
   @@map("users")
 }
+

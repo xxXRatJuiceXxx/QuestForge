@@ -15,6 +15,6 @@ export class UsersService {
   }
 
   createUser(user: Omit<User, 'id'>) {
-    return this.prisma.user.create({ data: { displayName: user.displayName } });
+    return this.prisma.user.create({ data: { displayName: user.displayName, email: user.email } });
   }
 }
