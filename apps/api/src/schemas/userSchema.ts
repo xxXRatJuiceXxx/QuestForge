@@ -1,22 +1,26 @@
 import { z } from 'zod';
 
-export const createUserSchema = z.object({
-  displayName: z.string().trim().nonempty(),
-});
-
 const emailSchema = z.string().trim().toLowerCase().pipe(z.email());
 
-export type UserDto = z.infer<typeof createUserSchema>;
-
-export const userRegisterSchema = createUserSchema.extend({
+export const userSchema = z.object({
+  displayName: z.string().trim().nonempty(),
   email: emailSchema,
+});
+
+export type UserDto = z.infer<typeof userSchema>;
+
+export const userSignUpSchema = userSchema.extend({
   password: z.string().min(15).max(128),
 });
 
-export const registerUserDataSchema = userRegisterSchema.omit({ password: true }).extend({
+export const userSignInSchema = userSignUpSchema.omit({ displayName: true });
+
+export const signUpUserDataSchema = userSchema.extend({
   passwordHash: z.string(),
 });
 
-export type RegisterUserDto = z.infer<typeof userRegisterSchema>;
+export type SignInUserDto = z.infer<typeof userSignInSchema>;
 
-export type CreateRegisteredUserData = z.infer<typeof registerUserDataSchema>;
+export type SignUpUserDto = z.infer<typeof userSignUpSchema>;
+
+export type SignUpUserDataDto = z.infer<typeof signUpUserDataSchema>;
