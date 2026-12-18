@@ -15,7 +15,7 @@ export const userSignUpSchema = userSchema.extend({
 
 export const userSignInSchema = userSignUpSchema.omit({ displayName: true });
 
-export const signUpUserDataSchema = userSchema.extend({
+export const signUpUserDbSchema = userSchema.extend({
   passwordHash: z.string(),
 });
 
@@ -23,4 +23,4 @@ export type SignInUserDto = z.infer<typeof userSignInSchema>;
 
 export type SignUpUserDto = z.infer<typeof userSignUpSchema>;
 
-export type SignUpUserDataDto = z.infer<typeof signUpUserDataSchema>;
+export type SignUpUserDb = z.infer<typeof signUpUserDbSchema>;
