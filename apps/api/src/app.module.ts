@@ -2,11 +2,27 @@ import { Module } from '@nestjs/common';
 import { AppController } from '@api/app.controller.js';
 import { UsersModule } from '@api/users/users.module.js';
 import { resolve } from 'node:path';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthorizationModule } from '@api/authorization/authorization.module.js';
+import { AuthenticationModule } from '@nestjs/authentication';
 
 @Module({
   imports: [
+    AuthenticationModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        accessToken: {
+          key: configService.getOrThrow<string>('JWT_SECRET'),
+          issuer: 'questforge-api',
+          audience: 'questforge-web',
+          ttl: '15m',
+        },
+        refreshToken: {
+          ttl: '7d',
+          absoluteTtl: '7d',
+        },
+      }),
+    }),
     AuthorizationModule,
     UsersModule,
     ConfigModule.forRoot({

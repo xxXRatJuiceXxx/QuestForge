@@ -1,32 +1,14 @@
 import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { UsersService } from '@api/users/users.service.js';
 import { SignInUserDto, SignUpUserDto } from '@api/schemas/userSchema.js';
-import { PasswordHasher } from '@nestjs/authentication';
-import { Prisma } from '@api/generated/prisma/client.js';
-
-function isEmailUniqueConflict(error: unknown): boolean {
-  if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') {
-    return false;
-  }
-
-  const adapterError = error.meta?.driverAdapterError;
-  if (typeof adapterError !== 'object' || adapterError === null || !('cause' in adapterError)) {
-    return false;
-  }
-
-  const cause = adapterError.cause;
-  if (typeof cause !== 'object' || cause === null || !('constraint' in cause)) {
-    return false;
-  }
-
-  const constraint = cause.constraint;
-  return typeof constraint === 'object' && constraint !== null && 'index' in constraint && constraint.index === 'users_email_key';
-}
+import { PasswordHasher, TokenService } from '@nestjs/authentication';
+import { isEmailUniqueConflict } from '@api/authorization/authorization.service.utils.js';
 
 @Injectable()
 export class AuthorizationService {
   constructor(
     private userService: UsersService,
+    private tokenService: TokenService,
     private readonly passwordHasher: PasswordHasher,
   ) {}
 
@@ -49,6 +31,6 @@ export class AuthorizationService {
     if (!userByEmail || !userByEmail.passwordHash) throw new UnauthorizedException();
     const checkPasswordResult = await this.passwordHasher.verify(user.password, userByEmail.passwordHash);
     if (!checkPasswordResult) throw new UnauthorizedException();
-    return userByEmail.id;
+    return this.tokenService.issue(userByEmail.id, { method: 'password' })
   }
 }

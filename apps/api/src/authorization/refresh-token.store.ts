@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { RefreshTokenRecord } from '@nestjs/authentication';
+import type { RefreshTokenRecord, RefreshTokenStore } from '@nestjs/authentication';
 import { z } from 'zod';
 import { PrismaService } from '@api/database/prisma.service.js';
 import type { Prisma } from '@api/generated/prisma/client.js';
@@ -7,8 +7,21 @@ import type { Prisma } from '@api/generated/prisma/client.js';
 const claimsSchema = z.record(z.string(), z.json());
 
 @Injectable()
-export class PrismaRefreshTokenStore {
+export class PrismaRefreshTokenStore implements RefreshTokenStore {
   constructor(private readonly prisma: PrismaService) {}
+
+  async revokeRefreshTokenFamily(familyId: string): Promise<void> {
+    await this.prisma.session.updateMany({ where: { familyId, revokedAt: null }, data: { revokedAt: new Date() } });
+  }
+
+  async isRefreshTokenFamilyRevoked(familyId: string): Promise<boolean> {
+    const session = await this.prisma.session.findUnique({ select: { revokedAt: true }, where: { familyId } });
+    return Boolean(session?.revokedAt);
+  }
+
+  async revokeUserRefreshTokens(userId: string): Promise<void> {
+    await this.prisma.session.updateMany({ where: { userId: userId }, data: { revokedAt: new Date() } });
+  }
 
   async getRefreshToken(refreshTokenHash: string): Promise<RefreshTokenRecord | undefined> {
     const refreshToken = await this.prisma.refreshToken.findUnique({
