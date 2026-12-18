@@ -3,6 +3,7 @@ import { JwtBearerProvider } from '@nestjs/authentication';
 import { Injectable } from '@nestjs/common';
 import { User } from '@api/users/user.type.js';
 import { PrismaService } from '@api/database/prisma.service.js';
+import z from 'zod';
 
 @Injectable()
 export class JWTAuthProvider extends JwtBearerProvider<User> {
@@ -14,13 +15,27 @@ export class JWTAuthProvider extends JwtBearerProvider<User> {
     registry.registerProvider(this);
   }
   protected async validate({ sub, sessionId }: JwtClaims) {
-    if (typeof sub !== 'string' || typeof sessionId !== 'string') {
-      return null;
-    }
+    const ids = z
+      .object({
+        sub: z.uuid(),
+        sessionId: z.uuid(),
+      })
+      .safeParse({ sub, sessionId });
+    if (!ids.success) return null;
     const session = await this.prisma.session.findUnique({
-      where: { id: sessionId, userId: sub, revokedAt: null },
-      select: { user: true },
+      where: {
+        id: ids.data.sessionId,
+        userId: ids.data.sub,
+        revokedAt: null,
+        expiresAt: { gt: new Date() },
+      },
+      select: {
+        user: {
+          select: { id: true, displayName: true },
+        },
+      },
     });
+
     return session?.user ?? null;
   }
 }

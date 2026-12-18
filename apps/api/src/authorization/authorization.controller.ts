@@ -39,7 +39,7 @@ export class AuthorizationController {
   @HttpCode(204)
   async signOut(@Req() request: Request, @Res({ passthrough: true }) response: Response): Promise<void> {
     this.assertTrustedOrigin(request);
-    const refreshToken = this.readRefreshToken(request);
+    const refreshToken = this.getRefreshToken(request);
     if (refreshToken) await this.authorizationService.signOut(refreshToken);
     response.clearCookie(REFRESH_COOKIE_NAME, this.getRefreshCookieOptions());
   }
@@ -53,7 +53,7 @@ export class AuthorizationController {
   @Post('refreshToken')
   async refreshToken(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
     this.assertTrustedOrigin(request);
-    const refreshToken = this.readRefreshToken(request);
+    const refreshToken = this.getRefreshToken(request);
     if (!refreshToken) throw new UnauthorizedException();
     const tokens = await this.authorizationService.refreshToken(refreshToken);
     this.setRefreshCookie(response, tokens.refreshToken);
@@ -65,7 +65,7 @@ export class AuthorizationController {
     if (request.get('origin') !== webOrigin) throw new ForbiddenException();
   }
 
-  private readRefreshToken(request: Request): string | undefined {
+  private getRefreshToken(request: Request): string | undefined {
     const cookies = request.cookies as Record<string, unknown> | undefined;
     const token = cookies?.[REFRESH_COOKIE_NAME];
     return typeof token === 'string' && token.length > 0 ? token : undefined;
