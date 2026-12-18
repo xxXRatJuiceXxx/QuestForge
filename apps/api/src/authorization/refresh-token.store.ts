@@ -73,8 +73,10 @@ export class PrismaRefreshTokenStore implements RefreshTokenStore {
   }
 
   private async findOrCreateSessionId(tx: Prisma.TransactionClient, record: RefreshTokenRecord): Promise<string> {
+    const sessionId = z.uuid().optional().parse(record.claims?.sessionId);
     await tx.session.createMany({
       data: {
+        ...(sessionId === undefined ? {} : { id: sessionId }),
         familyId: record.familyId,
         userId: record.userId,
         createdAt: record.createdAt,

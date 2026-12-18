@@ -3,6 +3,7 @@ import { UsersService } from '@api/users/users.service.js';
 import { SignInUserDto, SignUpUserDto } from '@api/schemas/userSchema.js';
 import { PasswordHasher, TokenService } from '@nestjs/authentication';
 import { isEmailUniqueConflict } from '@api/authorization/authorization.service.utils.js';
+import { randomUUID } from 'node:crypto';
 
 @Injectable()
 export class AuthorizationService {
@@ -31,6 +32,18 @@ export class AuthorizationService {
     if (!userByEmail || !userByEmail.passwordHash) throw new UnauthorizedException();
     const checkPasswordResult = await this.passwordHasher.verify(user.password, userByEmail.passwordHash);
     if (!checkPasswordResult) throw new UnauthorizedException();
-    return this.tokenService.issue(userByEmail.id, { method: 'password' })
+    const sessionId = randomUUID();
+    return this.tokenService.issue(userByEmail.id, {
+      method: 'password',
+      claims: { sessionId },
+    });
+  }
+
+  async signOut(refreshToken: string) {
+    return await this.tokenService.revoke(refreshToken);
+  }
+
+  refreshToken(refreshToken: string) {
+    return this.tokenService.refresh(refreshToken);
   }
 }
