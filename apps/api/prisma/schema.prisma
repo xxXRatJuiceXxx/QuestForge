@@ -16,7 +16,21 @@ model User {
   displayName  String   @map("display_name")
   email        String?  @unique
   passwordHash String?  @map("password_hash")
+  sessions Session[]
 
   @@map("users")
+}
+
+
+model Session {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId           String   @db.Uuid
+  refreshTokenHash String @map("refresh_token_hash")
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now()) @map("created_at")
+  expiresAt    DateTime @map("expires_at")
+  revokedAt    DateTime? @map("revoked_at")
+
+  @@map("sessions")
 }
 
