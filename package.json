@@ -14,6 +14,22 @@
     "build:api": "pnpm --filter ./apps/api run build",
     "lint:api": "pnpm --filter ./apps/api run lint",
     "test:api": "pnpm --filter ./apps/api run test",
-    "test:api:e2e": "pnpm --filter ./apps/api run test:e2e"
+    "test:api:e2e": "pnpm --filter ./apps/api run test:e2e",
+    "lint": "pnpm run lint:api && pnpm run lint:web",
+    "lint:fix": "pnpm exec eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-prettier": "^5.5.7",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0"
   }
 }

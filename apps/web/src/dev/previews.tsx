@@ -1,15 +1,15 @@
-import {ComponentPreview, Previews} from "@react-buddy/ide-toolbox";
-import {PaletteTree} from "./palette";
-import App from "../App.tsx";
+import { ComponentPreview, Previews } from '@react-buddy/ide-toolbox';
+import { PaletteTree } from '@web/dev/palette';
+import App from '@web/App.tsx';
 
 const ComponentPreviews = () => {
-    return (
-        <Previews palette={<PaletteTree/>}>
-            <ComponentPreview path="/App">
-                <App/>
-            </ComponentPreview>
-        </Previews>
-    );
+  return (
+    <Previews palette={<PaletteTree />}>
+      <ComponentPreview path="/App">
+        <App />
+      </ComponentPreview>
+    </Previews>
+  );
 };
 
 export default ComponentPreviews;
