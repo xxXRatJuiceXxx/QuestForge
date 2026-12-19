@@ -1,6 +1,5 @@
-import { Body, Controller, Get, NotFoundException, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { Controller, Get, NotFoundException, Param, ParseUUIDPipe } from '@nestjs/common';
 import { UsersService } from '@api/users/users.service.js';
-import { userSchema, type UserDto } from '@api/schemas/userSchema.js';
 
 @Controller('users')
 export class UsersController {
@@ -16,10 +15,5 @@ export class UsersController {
     const result = await this.usersService.findUserById(id);
     if (!result) throw new NotFoundException('Пользователь не найден');
     return result;
-  }
-
-  @Post()
-  async createUser(@Body({ schema: userSchema }) user: UserDto) {
-    return await this.usersService.createUser(user);
   }
 }

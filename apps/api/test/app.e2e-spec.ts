@@ -213,7 +213,7 @@ describe('AppController (e2e)', () => {
         { email: 'unknown@example.test', password },
         { email: 'legacy@example.test', password },
       ]) {
-        const response = await request(app!.getHttpServer()).post('/auth/signIn').send(input).expect(401);
+        const response = await request(app!.getHttpServer()).post('/auth/signIn').set('Origin', origin).send(input).expect(401);
         bodies.push(response.body);
       }
       expect(bodies[1]).toEqual(bodies[0]);
@@ -223,7 +223,7 @@ describe('AppController (e2e)', () => {
     it.each([{ email: 'invalid-email', password }, { email: credentials.email }, { email: credentials.email, password: null }])(
       'rejects malformed sign-in input %#',
       async (body) => {
-        await request(app!.getHttpServer()).post('/auth/signIn').send(body).expect(400);
+        await request(app!.getHttpServer()).post('/auth/signIn').set('Origin', origin).send(body).expect(400);
       },
     );
   });

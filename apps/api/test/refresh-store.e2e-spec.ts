@@ -1,5 +1,7 @@
 import { ConfigService } from '@nestjs/config';
-import { AuthenticationRegistry } from '@nestjs/authentication';
+import { AuthenticationRegistry, AuthenticationStorage } from '@nestjs/authentication';
+import { Test } from '@nestjs/testing';
+import type { TestingModule } from '@nestjs/testing';
 import type { JwtClaims } from '@nestjs/authentication';
 import { JWTAuthProvider } from '@api/authorization/jwt-auth.provider.js';
 import { SessionsService } from '@api/sessions/sessions.service.js';
@@ -9,13 +11,23 @@ import { PrismaService } from '@api/database/prisma.service.js';
 import { PrismaRefreshTokenStore } from '@api/authorization/refresh-token.store.js';
 
 describe('PrismaRefreshTokenStore (PostgreSQL)', () => {
+  let module: TestingModule | undefined;
   let prisma: PrismaService;
   let store: PrismaRefreshTokenStore;
   let userId: string;
   beforeAll(async () => {
-    prisma = new PrismaService(new ConfigService({ DATABASE_URL: process.env.DATABASE_URL }));
-    await prisma.$connect();
-    store = new PrismaRefreshTokenStore(prisma);
+    module = await Test.createTestingModule({
+      providers: [
+        PrismaService,
+        PrismaRefreshTokenStore,
+        AuthenticationStorage,
+        { provide: ConfigService, useValue: new ConfigService({ DATABASE_URL: process.env.DATABASE_URL }) },
+      ],
+    }).compile();
+    await module.init();
+    prisma = module.get(PrismaService);
+    store = module.get(PrismaRefreshTokenStore);
+    expect(module.get(AuthenticationStorage).refreshTokens).toBe(store);
   });
   beforeEach(async () => {
     const [connection] = await prisma.$queryRaw<Array<{ database: string }>>`SELECT current_database() AS database`;
@@ -24,7 +36,7 @@ describe('PrismaRefreshTokenStore (PostgreSQL)', () => {
     userId = (await prisma.user.create({ data: { displayName: 'Store fixture' } })).id;
   });
   afterAll(async () => {
-    await prisma?.$disconnect();
+    await module?.close();
   });
 
   function record(overrides: Partial<RefreshTokenRecord> = {}): RefreshTokenRecord {

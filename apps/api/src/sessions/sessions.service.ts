@@ -23,7 +23,7 @@ export class SessionsService {
     const currentDate = new Date();
     await this.prismaService.session.updateMany({
       where: { userId: authenticatedUser.id, NOT: { id: authenticatedUser.sessionId }, revokedAt: null, expiresAt: { gt: currentDate } },
-      data: { revokedAt: new Date(), expiresAt: currentDate },
+      data: { revokedAt: currentDate },
     });
   }
 }
