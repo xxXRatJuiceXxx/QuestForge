@@ -1,12 +1,12 @@
 import { AuthenticationRegistry, JwtClaims } from '@nestjs/authentication';
 import { JwtBearerProvider } from '@nestjs/authentication';
 import { Injectable } from '@nestjs/common';
-import { User } from '@api/users/user.type.js';
 import { PrismaService } from '@api/database/prisma.service.js';
 import z from 'zod';
+import { AuthenticatedUser } from '@api/authorization/authorization.type.js';
 
 @Injectable()
-export class JWTAuthProvider extends JwtBearerProvider<User> {
+export class JWTAuthProvider extends JwtBearerProvider<AuthenticatedUser> {
   constructor(
     private prisma: PrismaService,
     registry: AuthenticationRegistry,
@@ -14,7 +14,7 @@ export class JWTAuthProvider extends JwtBearerProvider<User> {
     super({ realm: 'questforge' });
     registry.registerProvider(this);
   }
-  protected async validate({ sub, sessionId }: JwtClaims) {
+  protected async validate({ sub, sessionId }: JwtClaims): Promise<AuthenticatedUser | null> {
     const ids = z
       .object({
         sub: z.uuid(),
@@ -30,12 +30,18 @@ export class JWTAuthProvider extends JwtBearerProvider<User> {
         expiresAt: { gt: new Date() },
       },
       select: {
+        id: true,
         user: {
           select: { id: true, displayName: true },
         },
       },
     });
 
-    return session?.user ?? null;
+    if (!session) return null;
+
+    return {
+      ...session.user,
+      sessionId: session.id,
+    };
   }
 }

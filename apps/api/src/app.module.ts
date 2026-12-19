@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthorizationModule } from '@api/authorization/authorization.module.js';
 import { AuthenticationModule } from '@nestjs/authentication';
+import { SessionsModule } from '@api/sessions/sessions.module.js';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { AuthenticationModule } from '@nestjs/authentication';
     }),
     AuthorizationModule,
     UsersModule,
+    SessionsModule,
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: resolve(import.meta.dirname, '../../../.env'),

@@ -9,7 +9,3 @@ export const authUserSelect = {
   id: true,
   passwordHash: true,
 } satisfies Prisma.UserSelect;
-
-export type PublicUser = Prisma.UserGetPayload<{
-  select: typeof publicUserSelect;
-}>;
