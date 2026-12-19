@@ -1,0 +1,50 @@
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Patch, Delete, HttpCode, NotFoundException } from '@nestjs/common';
+import { CurrentUser } from '@nestjs/authentication';
+import { AdventuresService } from '@api/adventures/adventures.service.js';
+import type { AuthenticatedUser } from '@api/authorization/authorization.type.js';
+import * as adventureSchema from '@api/schemas/adventureSchema.js';
+import { createAdventureSchema } from '@api/schemas/adventureSchema.js';
+import { Prisma } from '@api/generated/prisma/client.js';
+
+@Controller('/adventures')
+export class AdventuresController {
+  constructor(private readonly adventuresService: AdventuresService) {}
+
+  @Post()
+  async createAdventure(
+    @CurrentUser() authenticatedUser: AuthenticatedUser,
+    @Body({ schema: createAdventureSchema }) createAdventureDto: adventureSchema.CreateAdventureDto,
+  ) {
+    return await this.adventuresService.createAdventure(authenticatedUser.id, createAdventureDto);
+  }
+
+  @Get()
+  async getMyAdventures(@CurrentUser() authenticatedUser: AuthenticatedUser) {
+    return await this.adventuresService.findAdventuresByOwnerId(authenticatedUser.id).catch(rethrowAdventureNotFound);
+  }
+
+  @Get(':adventureId')
+  async getAdventureById(@CurrentUser() authenticatedUser: AuthenticatedUser, @Param('adventureId', ParseUUIDPipe) adventureId: string) {
+    return await this.adventuresService.findAdventureById(authenticatedUser.id, adventureId).catch(rethrowAdventureNotFound);
+  }
+
+  @Patch(':adventureId')
+  async updateAdventureById(
+    @CurrentUser() authenticatedUser: AuthenticatedUser,
+    @Param('adventureId', ParseUUIDPipe) adventureId: string,
+    @Body({ schema: adventureSchema.updateAdventureSchema }) updateAdventureDto: adventureSchema.UpdateAdventureDto,
+  ) {
+    return await this.adventuresService.updateAdventureById(authenticatedUser.id, adventureId, updateAdventureDto).catch(rethrowAdventureNotFound);
+  }
+
+  @HttpCode(204)
+  @Delete(':adventureId')
+  async deleteAdventureById(@CurrentUser() authenticatedUser: AuthenticatedUser, @Param('adventureId', ParseUUIDPipe) adventureId: string) {
+    return await this.adventuresService.deleteAdventureById(authenticatedUser.id, adventureId).catch(rethrowAdventureNotFound);
+  }
+}
+
+function rethrowAdventureNotFound(error: unknown): never {
+  if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') throw new NotFoundException();
+  throw error;
+}
