@@ -3,12 +3,17 @@ import type { RefreshTokenRecord, RefreshTokenStore } from '@nestjs/authenticati
 import { z } from 'zod';
 import { PrismaService } from '@api/database/prisma.service.js';
 import type { Prisma } from '@api/generated/prisma/client.js';
-
+import { AuthenticationStorage } from '@nestjs/authentication';
 const claimsSchema = z.record(z.string(), z.json());
 
 @Injectable()
 export class PrismaRefreshTokenStore implements RefreshTokenStore {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    storage: AuthenticationStorage,
+  ) {
+    storage.registerSource({ refreshTokens: this });
+  }
 
   async revokeRefreshTokenFamily(familyId: string): Promise<void> {
     await this.prisma.session.updateMany({ where: { familyId, revokedAt: null }, data: { revokedAt: new Date() } });

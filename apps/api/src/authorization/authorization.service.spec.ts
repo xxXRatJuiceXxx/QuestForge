@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { Test } from '@nestjs/testing';
 import { ConflictException } from '@nestjs/common';
-import { PasswordHasher } from '@nestjs/authentication';
+import { PasswordHasher, TokenService } from '@nestjs/authentication';
 import { Prisma } from '@api/generated/prisma/client.js';
 import { AuthorizationService } from '@api/authorization/authorization.service.js';
 import { UsersService } from '@api/users/users.service.js';
@@ -14,6 +14,7 @@ describe('AuthorizationService error handling', () => {
     const module = await Test.createTestingModule({
       providers: [
         AuthorizationService,
+        { provide: TokenService, useValue: { issue: vi.fn(), refresh: vi.fn(), revoke: vi.fn() } },
         { provide: UsersService, useValue: { createRegisteredUser } },
         { provide: PasswordHasher, useValue: { hash: vi.fn().mockResolvedValue('server-generated-hash') } },
       ],

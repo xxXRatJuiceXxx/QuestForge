@@ -12,14 +12,14 @@ export class SessionsController {
   }
 
   @HttpCode(204)
-  @Post(':sessionId')
-  async revokeSession(@Param('sessionId', ParseUUIDPipe) sessionId: string, @CurrentUser() authenticatedUser: AuthenticatedUser) {
-    await this.sessionsService.revokeSessionsBySessionId(sessionId, authenticatedUser.id);
-  }
-
-  @HttpCode(204)
   @Post('others')
   async revokeAllSessions(@CurrentUser() authenticatedUser: AuthenticatedUser) {
     await this.sessionsService.revokeOtherSessions(authenticatedUser);
+  }
+
+  @HttpCode(204)
+  @Post(':sessionId')
+  async revokeSession(@Param('sessionId', ParseUUIDPipe) sessionId: string, @CurrentUser() authenticatedUser: AuthenticatedUser) {
+    await this.sessionsService.revokeSessionsBySessionId(sessionId, authenticatedUser.id);
   }
 }
