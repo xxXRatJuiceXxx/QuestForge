@@ -6,6 +6,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthorizationModule } from '@api/authorization/authorization.module.js';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { SessionsModule } from '@api/sessions/sessions.module.js';
+import { AdventuresModule } from '@api/adventures/adventures.module.js';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { SessionsModule } from '@api/sessions/sessions.module.js';
     }),
     AuthorizationModule,
     UsersModule,
+    AdventuresModule,
     SessionsModule,
     ConfigModule.forRoot({
       isGlobal: true,
