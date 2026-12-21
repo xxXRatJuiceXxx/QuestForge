@@ -1,6 +1,6 @@
 import { ComponentPreview, Previews } from '@react-buddy/ide-toolbox';
 import { PaletteTree } from '@web/dev/palette';
-import App from '@web/App.tsx';
+import { App } from '@web/App.tsx';
 
 const ComponentPreviews = () => {
   return (
