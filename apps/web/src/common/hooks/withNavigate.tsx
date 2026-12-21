@@ -8,7 +8,6 @@ export interface WithNavigateProps {
 export function withNavigate<P extends object>(Component: ComponentType<P & WithNavigateProps>) {
   return function WithNavigate(props: P) {
     const navigate = useNavigate();
-
     return <Component {...props} navigate={navigate} />;
   };
 }

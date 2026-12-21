@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { userSignInSchema, userSignUpSchema } from '@web/auth/auth.types.ts';
+import { userSignInSchema, userSignUpSchema } from '@web/common/api/auth/auth.types.ts';
 
 const credentials = { email: 'player@example.test', password: 'QuestForgePassword123' };
 

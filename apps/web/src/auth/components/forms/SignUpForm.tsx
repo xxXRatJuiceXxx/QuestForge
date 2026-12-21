@@ -1,5 +1,5 @@
 import { useForm } from 'react-hook-form';
-import { type SignUpUserDto, userSignUpSchema } from '@web/auth/auth.types.ts';
+import { type SignUpUserDto, userSignUpSchema } from '@web/common/api/auth/auth.types.ts';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AuthApiError } from '@web/common/api/auth/auth.api.error.ts';
 
