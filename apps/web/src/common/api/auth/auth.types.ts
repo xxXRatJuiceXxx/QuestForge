@@ -1,15 +1,15 @@
 import { z } from 'zod';
 
-const emailSchema = z.string().trim().toLowerCase().pipe(z.email());
+const emailSchema = z.string().trim().toLowerCase().pipe(z.email('Введи корректный адрес почты'));
 
 export const userSchema = z.object({
   id: z.uuid(),
-  displayName: z.string().trim().nonempty(),
+  displayName: z.string().trim().nonempty('Укажи имя'),
 });
 
 export const userSignUpSchema = userSchema
   .extend({
-    password: z.string().min(15).max(128),
+    password: z.string().min(15, 'Минимум 15 символов').max(128, 'Максимум 128 символов'),
     email: emailSchema,
   })
   .omit({ id: true });

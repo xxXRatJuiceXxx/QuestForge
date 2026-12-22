@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 export const adventureSchema = z.object({
-  title: z.string().trim().nonempty(),
-  description: z.string().trim().nonempty(),
+  title: z.string().trim().nonempty('Введи название приключения'),
+  description: z.string().trim().nonempty('Добавь описание приключения'),
 });
 
 export const adventureResponseSchema = adventureSchema.extend({

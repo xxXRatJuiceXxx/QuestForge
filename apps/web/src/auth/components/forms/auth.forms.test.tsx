@@ -15,21 +15,21 @@ for (const kind of ['signIn', 'signUp'] as const) {
       return { submit, user: userEvent.setup() };
     };
     const fill = async (user: ReturnType<typeof userEvent.setup>) => {
-      if (kind === 'signUp') await user.type(screen.getByLabelText('Name'), '  Следопыт  ');
-      await user.type(screen.getByLabelText('Email'), ' PLAYER@Example.Test ');
-      await user.type(screen.getByLabelText('Password'), password);
+      if (kind === 'signUp') await user.type(screen.getByLabelText('Имя'), '  Следопыт  ');
+      await user.type(screen.getByLabelText('Электронная почта'), ' PLAYER@Example.Test ');
+      await user.type(screen.getByLabelText('Пароль'), password);
     };
     it('validates input locally and does not send an empty form', async () => {
       const { submit, user } = mount();
-      await user.click(screen.getByRole('button', { name: 'Отправить' }));
+      await user.click(screen.getByRole('button', { name: kind === 'signIn' ? 'Войти' : 'Создать аккаунт' }));
       expect(await screen.findAllByRole('alert')).toHaveLength(kind === 'signIn' ? 2 : 3);
-      expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true');
+      expect(screen.getByLabelText('Электронная почта')).toHaveAttribute('aria-invalid', 'true');
       expect(submit).not.toHaveBeenCalled();
     });
     it('submits normalized email and name while preserving password whitespace', async () => {
       const { submit, user } = mount();
       await fill(user);
-      await user.click(screen.getByRole('button', { name: 'Отправить' }));
+      await user.click(screen.getByRole('button', { name: kind === 'signIn' ? 'Войти' : 'Создать аккаунт' }));
       await waitFor(() =>
         expect(submit).toHaveBeenCalledExactlyOnceWith({ email: 'player@example.test', password, ...(kind === 'signUp' ? { displayName: 'Следопыт' } : {}) }),
       );
@@ -38,7 +38,7 @@ for (const kind of ['signIn', 'signUp'] as const) {
       const pending = deferred<void>();
       const { submit, user } = mount(vi.fn().mockReturnValue(pending.promise));
       await fill(user);
-      const button = screen.getByRole('button', { name: 'Отправить' });
+      const button = screen.getByRole('button', { name: kind === 'signIn' ? 'Войти' : 'Создать аккаунт' });
       await user.click(button);
       expect(button).toBeDisabled();
       await user.click(button);
@@ -53,18 +53,18 @@ for (const kind of ['signIn', 'signUp'] as const) {
         .mockResolvedValueOnce(undefined);
       const { user } = mount(submit);
       await fill(user);
-      await user.click(screen.getByRole('button', { name: 'Отправить' }));
+      await user.click(screen.getByRole('button', { name: kind === 'signIn' ? 'Войти' : 'Создать аккаунт' }));
       expect(await screen.findByRole('alert')).toHaveTextContent(kind === 'signIn' ? 'Неверный email или пароль' : 'Пользователь с таким email уже зарегистрирован');
-      await user.click(screen.getByRole('button', { name: 'Отправить' }));
+      await user.click(screen.getByRole('button', { name: kind === 'signIn' ? 'Войти' : 'Создать аккаунт' }));
       await waitFor(() => expect(submit).toHaveBeenCalledTimes(2));
       await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
     });
     it('shows a recoverable generic error for network failures', async () => {
       const { user } = mount(vi.fn().mockRejectedValue(new TypeError('Network unavailable')));
       await fill(user);
-      await user.click(screen.getByRole('button', { name: 'Отправить' }));
+      await user.click(screen.getByRole('button', { name: kind === 'signIn' ? 'Войти' : 'Создать аккаунт' }));
       expect(await screen.findByRole('alert')).toHaveTextContent(kind === 'signIn' ? 'Не удалось выполнить вход' : 'Не удалось зарегистрироваться');
-      expect(screen.getByRole('button', { name: 'Отправить' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: kind === 'signIn' ? 'Войти' : 'Создать аккаунт' })).toBeEnabled();
     });
   });
 }

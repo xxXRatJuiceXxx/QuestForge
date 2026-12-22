@@ -189,7 +189,7 @@ describe('edit adventure', () => {
   it.each([403, 404, 503])('shows detail HTTP %i without rendering an empty edit form', async (status) => {
     fetchMock.mockResolvedValueOnce(Response.json({}, { status, statusText: 'Cannot load adventure' }));
     mount();
-    expect(await screen.findByText('Cannot load adventure')).toBeInTheDocument();
+    expect(await screen.findByText('Не удалось загрузить приключение')).toBeInTheDocument();
     expect(screen.queryByLabelText('Название приключения')).not.toBeInTheDocument();
   });
   it('does not request the API when the route id is missing', () => {

@@ -1,3 +1,5 @@
+import { AuthLayout } from '@web/auth/components/AuthLayout.tsx';
+import { Button } from '@web/common/ui/Button.tsx';
 import { type Dispatch, type SetStateAction, useEffect, useState } from 'react';
 import '@web/App.css';
 import { useQueryClient } from '@tanstack/react-query';
@@ -54,10 +56,14 @@ function AppElement({ navigate }: AppNavigateProps) {
     }
   };
   if (auth.status === 'loading') {
-    return <p>Проверяем сессию...</p>;
+    return <AuthLayout title="Проверяем сессию..." />;
   }
   if (auth.status === 'error') {
-    return <p>Не удалось проверить сессию</p>;
+    return (
+      <AuthLayout title="Не удалось проверить сессию" subtitle="Проверь подключение и попробуй ещё раз.">
+        <Button onClick={() => window.location.reload()}>Повторить попытку</Button>
+      </AuthLayout>
+    );
   }
   const routes = createAppRoutes({
     user: auth.status === 'authenticated' ? auth.user : null,

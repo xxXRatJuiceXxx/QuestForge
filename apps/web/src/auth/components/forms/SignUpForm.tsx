@@ -1,3 +1,6 @@
+import { ArrowRight, LockKeyhole, Mail, UserRound } from 'lucide-react';
+import { Button } from '@web/common/ui/Button.tsx';
+import { Field } from '@web/common/ui/Field.tsx';
 import { useForm } from 'react-hook-form';
 import { type SignUpUserDto, userSignUpSchema } from '@web/common/api/auth/auth.types.ts';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -22,24 +25,32 @@ export function SignUpForm({ onSubmitForm }: SignUpFormProps) {
       setError('root', { message });
     }
   };
+
   return (
     <form noValidate onSubmit={handleSubmit(submitCredentials)}>
-      <label htmlFor="displayName">Name</label>
-      <input id={'displayName'} type={'text'} autoComplete={'name'} aria-invalid={!!errors.displayName} {...register('displayName')} />
-      {errors.displayName && <p role={'alert'}>{errors.displayName.message}</p>}
-
-      <label htmlFor="email">Email</label>
-      <input id={'email'} type={'email'} autoComplete={'email'} aria-invalid={!!errors.email} {...register('email')} />
-      {errors.email && <p role={'alert'}>{errors.email.message}</p>}
-
-      <label htmlFor="password">Password</label>
-      <input id={'password'} type={'password'} autoComplete={'new-password'} aria-invalid={!!errors.password} {...register('password')} />
-      {errors.password && <p role={'alert'}>{errors.password.message}</p>}
-
+      <Field label="Имя" icon={<UserRound />} autoComplete="nickname" placeholder="Как тебя зовут?" error={errors.displayName?.message} {...register('displayName')} />
+      <Field
+        label="Электронная почта"
+        icon={<Mail />}
+        type="email"
+        autoComplete="email"
+        placeholder="name@example.com"
+        error={errors.email?.message}
+        {...register('email')}
+      />
+      <Field
+        label="Пароль"
+        icon={<LockKeyhole />}
+        type="password"
+        autoComplete="new-password"
+        placeholder="15–128 символов"
+        error={errors.password?.message}
+        {...register('password')}
+      />
       {errors.root && <p role="alert">{errors.root.message}</p>}
-      <button type="submit" disabled={isSubmitting}>
-        Отправить
-      </button>
+      <Button type="submit" busy={isSubmitting}>
+        Создать аккаунт{!isSubmitting && <ArrowRight size={19} />}
+      </Button>
     </form>
   );
 }

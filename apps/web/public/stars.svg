@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="650" height="800" viewBox="0 0 650 800">
+<defs><path id="s" d="M0-6 1-1 5 0 1 1 0 6-1 1-5 0-1-1z" fill="#e1be86"/><pattern id="dust" width="237" height="204" patternUnits="userSpaceOnUse" fill="#ceb4a0">
+<circle cx="7" cy="106" r=".8"/><circle cx="45" cy="25" r=".8"/><circle cx="89" cy="156" r="1"/><circle cx="174" cy="114" r=".6"/><circle cx="205" cy="61" r="1"/><circle cx="139" cy="17" r=".6"/></pattern>
+<radialGradient id="fade"><stop stop-color="white" stop-opacity="0" offset=".36"/><stop stop-color="white" offset="1"/></radialGradient><mask id="m"><path fill="url(#fade)" d="M0 0H650V800H0Z"/></mask></defs>
+<path mask="url(#m)" fill="url(#dust)" d="M0 0H650V800H0Z"/>
+<g fill="none" stroke="#e1be86" opacity=".16"><circle cx="685" cy="-109" r="274"/><circle cx="685" cy="-109" r="264"/><circle cx="480" cy="-180" r="284"/><path d="M418 30 482 104 548 72 600 152 641 121"/></g>
+<g opacity=".8"><use href="#s" x="482" y="104"/><use href="#s" x="600" y="152"/><use href="#s" x="107" y="157"/><use href="#s" x="53" y="636"/><use href="#s" x="571" y="706"/></g>
+<g fill="#e1be86"><circle cx="418" cy="30" r="2"/><circle cx="548" cy="72" r="2"/><circle cx="641" cy="121" r="1.5"/></g></svg>
