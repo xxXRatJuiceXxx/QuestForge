@@ -50,9 +50,12 @@ export default defineConfig(
     files: ['apps/web/src/**/*.{ts,tsx}'],
     extends: [reactHooks.configs.flat.recommended, reactRefresh.configs.vite],
     languageOptions: { globals: globals.browser },
+    rules: {
+      'react-refresh/only-export-components': ['error', { allowConstantExport: true, extraHOCs: ['withNavigate'] }],
+    },
   },
   {
-    files: ['apps/web/vite.config.ts'],
+    files: ['apps/web/vite.config.ts', 'apps/web/vitest.config.ts'],
     languageOptions: { globals: globals.node },
   },
   prettierRecommended,

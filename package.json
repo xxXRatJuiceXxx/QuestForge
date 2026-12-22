@@ -18,7 +18,8 @@
     "lint": "pnpm run lint:api && pnpm run lint:web",
     "lint:fix": "pnpm exec eslint . --fix",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:web": "pnpm --filter ./apps/web run test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
