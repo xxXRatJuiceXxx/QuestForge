@@ -29,8 +29,8 @@ function AdventuresPageElement({ user, navigate }: AdventuresPageProps & AppNavi
     <div>
       <button onClick={onClickCreateAdventure}>Создать новое приключение</button>
       <ul>
-        {data.map(({ title, createdAt, description, ownerId, id }: Adventure) => (
-          <AdventureCard key={id} title={title} createdAt={createdAt} description={description} ownerId={ownerId} userId={user.id} />
+        {data.map(({ title, createdAt, updatedAt, description, ownerId, id }: Adventure) => (
+          <AdventureCard key={id} id={id} title={title} createdAt={createdAt} description={description} ownerId={ownerId} userId={user.id} updatedAt={updatedAt} />
         ))}
       </ul>
     </div>

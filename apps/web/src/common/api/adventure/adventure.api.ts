@@ -27,3 +27,8 @@ export async function updateAdventure(adventureId: string, adventure: UpdateAdve
 export async function deleteAdventure(adventureId: string) {
   await authenticatedRequest(`/adventures/${adventureId}`, { method: 'DELETE' });
 }
+
+export async function getAdventureById(adventureId: string) {
+  const response = await authenticatedRequest(`/adventures/${adventureId}`, { method: 'GET' });
+  return adventureResponseSchema.parse(response);
+}

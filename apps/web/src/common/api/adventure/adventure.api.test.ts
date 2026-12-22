@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createAdventure, deleteAdventure, getAdventures, updateAdventure } from '@web/common/api/adventure/adventure.api.ts';
+import { createAdventure, deleteAdventure, getAdventureById, getAdventures, updateAdventure } from '@web/common/api/adventure/adventure.api.ts';
 import { authStore } from '@web/auth/auth.store.ts';
 
 const adventure = {
@@ -61,5 +61,25 @@ describe('adventure HTTP contracts', () => {
   it('preserves HTTP error status for the form', async () => {
     fetchMock.mockResolvedValueOnce(Response.json({ message: 'Unavailable' }, { status: 503 }));
     await expect(createAdventure({ title: adventure.title, description: adventure.description })).rejects.toMatchObject({ status: 503 });
+  });
+});
+
+describe('read adventure details', () => {
+  it('reads one adventure by id and sends the access token', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json(adventure));
+    expect(await getAdventureById(adventure.id)).toEqual(adventure);
+    const [url, options] = fetchMock.mock.calls[0];
+    expect(url).toBe('/api/adventures/' + adventure.id);
+    expect(options?.method).toBe('GET');
+    expect(new Headers(options?.headers).get('Authorization')).toBe('Bearer access-token');
+  });
+  it.each([403, 404, 503])('preserves HTTP %i from a detail request', async (status) => {
+    fetchMock.mockResolvedValueOnce(Response.json({ message: 'Failure' }, { status }));
+    await expect(getAdventureById(adventure.id)).rejects.toMatchObject({ status });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+  it('rejects a malformed detail response instead of rendering an empty edit form', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({ ...adventure, id: 'invalid' }));
+    await expect(getAdventureById(adventure.id)).rejects.toThrow();
   });
 });

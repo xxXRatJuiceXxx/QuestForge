@@ -50,7 +50,7 @@ function AppElement({ navigate }: AppNavigateProps) {
       setAuth({ status: 'guest' });
     } catch (error) {
       setAuth({ status: 'error' });
-      console.log(error);
+      console.error(error);
     }
   };
   if (auth.status === 'loading') {

@@ -4,8 +4,9 @@ import { SignInPage } from '@web/auth/components/pages/SignInPage.tsx';
 import { SignUpPage } from '@web/auth/components/pages/SignUpPage.tsx';
 import { MyProfilePage } from '@web/my_profile/componets/pages/MyProfilePage.tsx';
 import { AdventuresPage } from '@web/adventures/components/pages/AdventuresPage.tsx';
-import { CreateAdventureForm } from '@web/adventures/components/forms/CreateAdventureForm.tsx';
+import { AdventureForm } from '@web/adventures/components/forms/AdventureForm.tsx';
 import type { AppRouteTree, AppRoutesOptions } from '@web/common/router/router.types.ts';
+import { EditAdventurePage } from '@web/adventures/components/pages/EditAdventurePage.tsx';
 
 export const appRouteTree = {
   guest: {
@@ -37,7 +38,11 @@ export const appRouteTree = {
           },
           create: {
             path: 'create',
-            element: ({ user }: AppRoutesOptions): ReactElement | null => user && <CreateAdventureForm userId={user.id} />,
+            element: ({ user }: AppRoutesOptions): ReactElement | null => user && <AdventureForm userId={user.id} />,
+          },
+          edit: {
+            path: `:adventureId/edit`,
+            element: ({ user }: AppRoutesOptions): ReactElement | null => user && <EditAdventurePage userId={user.id} />,
           },
         },
       },

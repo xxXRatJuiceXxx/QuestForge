@@ -94,10 +94,10 @@ describe('nested route tree', () => {
     await actor.type(screen.getByLabelText('Название приключения'), adventure.title);
     await actor.type(screen.getByLabelText('Описание'), adventure.description);
     await actor.click(screen.getByRole('button', { name: 'Сохранить' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Не удалось создать приключение');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Не удалось сохранить приключение');
     expect(screen.getByLabelText('Текущий путь')).toHaveTextContent('/adventures/create');
   });
-  it.each(['/adventures', '/adventures/create'])('redirects a guest from %s to sign-in', async (path) => {
+  it.each(['/adventures', '/adventures/create', '/adventures/' + adventure.id + '/edit'])('redirects a guest from %s to sign-in', async (path) => {
     mount(path, false);
     expect(await screen.findByLabelText('Password')).toBeInTheDocument();
     await waitFor(() => expect(screen.getByLabelText('Текущий путь')).toHaveTextContent('/signIn'));
