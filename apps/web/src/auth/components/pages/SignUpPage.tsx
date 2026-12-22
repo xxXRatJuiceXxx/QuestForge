@@ -1,4 +1,5 @@
-import type { SignUpUserDto } from '@web/auth/auth.types.ts';
+import { appRouteTree } from '@web/common/router/router.config.tsx';
+import type { SignUpUserDto } from '@web/common/api/auth/auth.types.ts';
 import { Link } from 'react-router';
 import { SignUpForm } from '@web/auth/components/forms/SignUpForm.tsx';
 
@@ -9,7 +10,7 @@ interface SignUpPageProps {
 export function SignUpPage({ onSubmitForm }: SignUpPageProps) {
   return (
     <>
-      <Link to="/signIn">Авторизация</Link> <SignUpForm onSubmitForm={onSubmitForm} />
+      <Link to={appRouteTree.guest.children.signIn.path}>Авторизация</Link> <SignUpForm onSubmitForm={onSubmitForm} />
     </>
   );
 }

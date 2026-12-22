@@ -1,4 +1,4 @@
-import type { User } from '@web/auth/auth.types.ts';
+import type { User } from '@web/common/api/auth/auth.types.ts';
 
 interface MyProfilePageProps {
   signOut: VoidFunction;

@@ -2,10 +2,11 @@ import { type Dispatch, type SetStateAction, useEffect, useState } from 'react';
 import '@web/App.css';
 import { useQueryClient } from '@tanstack/react-query';
 import { getMyUserInfo, restoreSession, signIn, signOut, signUp } from '@web/common/api/auth/auth.api.ts';
-import type { AuthenticatedUser, SignInUserDto, SignUpUserDto } from '@web/auth/auth.types.ts';
-import { Route, Routes } from 'react-router';
-import { withNavigate, type WithNavigateProps } from '@web/common/hooks/withNavigate.tsx';
-import { createAppRoutes } from '@web/common/router/router.config.tsx';
+import type { AuthenticatedUser, SignInUserDto, SignUpUserDto } from '@web/common/api/auth/auth.types.ts';
+import { withNavigate } from '@web/common/hooks/withNavigate.tsx';
+import type { AppNavigateProps } from '@web/common/router/router.types.ts';
+import { AppRoutes } from '@web/common/router/router.view.tsx';
+import { appRouteTree, createAppRoutes } from '@web/common/router/router.config.tsx';
 
 type AuthState = { status: 'loading' } | { status: 'guest' } | { status: 'authenticated'; user: AuthenticatedUser } | { status: 'error' };
 
@@ -25,7 +26,7 @@ function onMount(setAuth: Dispatch<SetStateAction<AuthState>>) {
   };
 }
 
-function AppElement({ navigate }: WithNavigateProps) {
+function AppElement({ navigate }: AppNavigateProps) {
   const queryClient = useQueryClient();
   const [auth, setAuth] = useState<AuthState>({ status: 'loading' });
   useEffect(() => onMount(setAuth), []);
@@ -39,7 +40,7 @@ function AppElement({ navigate }: WithNavigateProps) {
 
   const handleSignUp = async (signUnUser: SignUpUserDto) => {
     await signUp(signUnUser);
-    navigate('/signIn', { replace: true });
+    navigate(appRouteTree.guest.children.signIn.path, { replace: true });
   };
 
   const handleSignOut = async () => {
@@ -65,13 +66,7 @@ function AppElement({ navigate }: WithNavigateProps) {
     onSignOut: handleSignOut,
   });
 
-  return (
-    <Routes>
-      {routes.map(({ path, element }) => (
-        <Route key={path} path={path} element={element} />
-      ))}
-    </Routes>
-  );
+  return <AppRoutes routes={routes} />;
 }
 
-export const App = withNavigate(AppElement);
+export const App = withNavigate<object>(AppElement);

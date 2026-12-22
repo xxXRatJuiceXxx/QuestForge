@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { authenticatedRequest, getMyUserInfo, refreshTokens, restoreSession, signIn, signOut, signUp } from '@web/common/api/auth/auth.api.ts';
+import { getMyUserInfo, refreshTokens, restoreSession, signIn, signOut, signUp } from '@web/common/api/auth/auth.api.ts';
 import { AuthApiError } from '@web/common/api/auth/auth.api.error.ts';
 import { authStore } from '@web/auth/auth.store.ts';
 import { deferred } from '@web/test/deferred.ts';
+import { authenticatedRequest } from '@web/common/api/common/api.ts';
 
 const tokens = { accessToken: 'new-access-token', expiresIn: 900 };
 const user = { id: '36a5de55-4d9b-444f-8aa9-5d6e304c125a', displayName: 'Следопыт' };
