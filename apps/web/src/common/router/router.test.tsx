@@ -99,7 +99,7 @@ describe('nested route tree', () => {
   });
   it.each(['/adventures', '/adventures/create', '/adventures/' + adventure.id + '/edit'])('redirects a guest from %s to sign-in', async (path) => {
     mount(path, false);
-    expect(await screen.findByLabelText('Password')).toBeInTheDocument();
+    expect(await screen.findByLabelText('Пароль')).toBeInTheDocument();
     await waitFor(() => expect(screen.getByLabelText('Текущий путь')).toHaveTextContent('/signIn'));
     expect(screen.queryByLabelText('Название приключения')).not.toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();

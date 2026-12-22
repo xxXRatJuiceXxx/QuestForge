@@ -1,3 +1,7 @@
+import { Button } from '@web/common/ui/Button.tsx';
+import { ArrowLeft, Check } from 'lucide-react';
+import { Link } from 'react-router';
+import { Field } from '@web/common/ui/Field.tsx';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -63,21 +67,44 @@ function AdventureFormElement({ userId, navigate, adventure }: AdventureFormProp
   };
 
   return (
-    <form noValidate onSubmit={handleSubmit(handleSaveAdventure)}>
-      <label htmlFor="title">Название приключения</label>
-      <input id="title" type="text" placeholder="Введи название приключения" aria-invalid={!!errors.title} {...register('title')} />
-      {errors.title && <p role="alert">{errors.title.message}</p>}
-
-      <label htmlFor="description">Описание</label>
-      <textarea id="description" placeholder="Опиши приключение" aria-invalid={!!errors.description} {...register('description')} />
-      {errors.description && <p role="alert">{errors.description.message}</p>}
-
-      {errors.root && <p role="alert">{errors.root.message}</p>}
-
-      <button type="submit" disabled={isSubmitting || !isDirty}>
-        {isSubmitting ? 'Сохранение...' : 'Сохранить'}
-      </button>
-    </form>
+    <section className="editor">
+      <Link className="back" to={appRouteTree.authenticated.children.adventures.path}>
+        <ArrowLeft size={17} />
+        Мои приключения
+      </Link>
+      <div className="editor-panel panel">
+        <div>
+          <h1>{adventure ? 'Редактирование' : 'Новое приключение'}</h1>
+          <form noValidate onSubmit={handleSubmit(handleSaveAdventure)}>
+            <Field label="Название приключения" placeholder="Тайна старого маяка" error={errors.title?.message} {...register('title')} />
+            <Field
+              multiline
+              rows={6}
+              label="Описание"
+              placeholder="Где начинается история и что ждёт героев?"
+              error={errors.description?.message}
+              {...register('description')}
+            />
+            {errors.root && <p role="alert">{errors.root.message}</p>}
+            <div className="actions">
+              <Button type="submit" busy={isSubmitting} disabled={!isDirty}>
+                {isSubmitting ? (
+                  'Сохранение...'
+                ) : (
+                  <>
+                    <Check size={18} />
+                    Сохранить
+                  </>
+                )}
+              </Button>
+              <Button variant="plain" disabled={isSubmitting} onClick={() => navigate(appRouteTree.authenticated.children.adventures.path)}>
+                Отмена
+              </Button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
   );
 }
 

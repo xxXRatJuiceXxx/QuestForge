@@ -1,3 +1,4 @@
+import { AuthLayout } from '@web/auth/components/AuthLayout.tsx';
 import { appRouteTree } from '@web/common/router/router.config.tsx';
 import type { SignUpUserDto } from '@web/common/api/auth/auth.types.ts';
 import { Link } from 'react-router';
@@ -9,8 +10,11 @@ interface SignUpPageProps {
 
 export function SignUpPage({ onSubmitForm }: SignUpPageProps) {
   return (
-    <>
-      <Link to={appRouteTree.guest.children.signIn.path}>Авторизация</Link> <SignUpForm onSubmitForm={onSubmitForm} />
-    </>
+    <AuthLayout title="Создать аккаунт" subtitle="Зарегистрируйся, чтобы создавать свои миры">
+      <SignUpForm onSubmitForm={onSubmitForm} />
+      <p className="switch">
+        Уже есть аккаунт? <Link to={appRouteTree.guest.children.signIn.path}>Войти</Link>
+      </p>
+    </AuthLayout>
   );
 }

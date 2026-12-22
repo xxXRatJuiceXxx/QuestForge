@@ -1,3 +1,4 @@
+import { AppLayout } from '@web/common/ui/AppLayout.tsx';
 import type { ReactElement } from 'react';
 import { Navigate, type RouteObject } from 'react-router';
 import { SignInPage } from '@web/auth/components/pages/SignInPage.tsx';
@@ -24,10 +25,11 @@ export const appRouteTree = {
   },
   authenticated: {
     access: 'authenticated',
+    element: ({ onSignOut }: AppRoutesOptions) => <AppLayout onSignOut={onSignOut} />,
     children: {
       myProfile: {
         path: '/myProfile',
-        element: ({ user, onSignOut }: AppRoutesOptions): ReactElement | null => user && <MyProfilePage userInfo={user} signOut={onSignOut} />,
+        element: ({ user }: AppRoutesOptions): ReactElement | null => user && <MyProfilePage userInfo={user} />,
       },
       adventures: {
         path: '/adventures',
