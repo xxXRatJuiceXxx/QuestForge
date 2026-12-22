@@ -3,13 +3,16 @@ import { expectTypeOf } from 'vitest';
 import type { AppNavigate, AppPath, AppRouteTree, RoutePaths } from '@web/common/router/router.types.ts';
 import type { User } from '@web/common/api/auth/auth.types.ts';
 import type { AdventuresPage } from '@web/adventures/components/pages/AdventuresPage.tsx';
-import type { CreateAdventureForm } from '@web/adventures/components/forms/CreateAdventureForm.tsx';
+import type { Adventure } from '@web/common/api/adventure/adventure.types.ts';
+import type { EditAdventurePage } from '@web/adventures/components/pages/EditAdventurePage.tsx';
+import type { AdventureForm } from '@web/adventures/components/forms/AdventureForm.tsx';
 
 // Compiled by tsc during build; not executed as a browser test.
 export function checkNavigationTypes(navigate: AppNavigate) {
-  expectTypeOf<AppPath>().toEqualTypeOf<'/signIn' | '/signUp' | '/myProfile' | '/adventures' | '/adventures/create'>();
+  expectTypeOf<AppPath>().toEqualTypeOf<'/signIn' | '/signUp' | '/myProfile' | '/adventures' | '/adventures/create' | '/adventures/:adventureId/edit'>();
   expectTypeOf<ComponentProps<typeof AdventuresPage>>().toEqualTypeOf<{ user: User }>();
-  expectTypeOf<ComponentProps<typeof CreateAdventureForm>>().toEqualTypeOf<{ userId: string }>();
+  expectTypeOf<ComponentProps<typeof AdventureForm>>().toEqualTypeOf<{ userId: string; adventure?: Adventure }>();
+  expectTypeOf<ComponentProps<typeof EditAdventurePage>>().toEqualTypeOf<{ userId: string }>();
   navigate('/adventures');
   navigate('/adventures/create', { replace: true });
   navigate({ pathname: '/signIn', search: '?next=profile', hash: '#form' });
