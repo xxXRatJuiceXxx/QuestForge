@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@api/database/prisma.service.js';
-import { SignUpUserDb, UserDto } from '@api/schemas/userSchema.js';
+import { SignUpUserDb, UserDto } from '@api/users/schemas/userSchema.js';
 import { authUserSelect, publicUserSelect } from '@api/users/user.projection.js';
 
 @Injectable()

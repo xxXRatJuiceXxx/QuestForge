@@ -1,5 +1,5 @@
 import { Body, Controller, ForbiddenException, Get, HttpCode, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
-import { type SignInUserDto, userSignInSchema, type SignUpUserDto, userSignUpSchema } from '@api/schemas/userSchema.js';
+import { type SignInUserDto, userSignInSchema, type SignUpUserDto, userSignUpSchema } from '@api/users/schemas/userSchema.js';
 import { AuthorizationService } from '@api/authorization/authorization.service.js';
 import { CurrentUser, Public } from '@nestjs/authentication';
 import type { Response, Request, CookieOptions } from 'express';

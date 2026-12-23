@@ -2,8 +2,8 @@ import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Patch, Delete, HttpC
 import { CurrentUser } from '@nestjs/authentication';
 import { AdventuresService } from '@api/adventures/adventures.service.js';
 import type { AuthenticatedUser } from '@api/authorization/authorization.type.js';
-import * as adventureSchema from '@api/schemas/adventureSchema.js';
-import { createAdventureSchema } from '@api/schemas/adventureSchema.js';
+import * as adventureSchema from '@api/adventures/schemas/adventureSchema.js';
+import { createAdventureSchema } from '@api/adventures/schemas/adventureSchema.js';
 import { Prisma } from '@api/generated/prisma/client.js';
 
 @Controller('/adventures')
