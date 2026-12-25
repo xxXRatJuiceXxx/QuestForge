@@ -1,6 +1,6 @@
 import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { UsersService } from '@api/users/users.service.js';
-import { SignInUserDto, SignUpUserDto } from '@api/schemas/userSchema.js';
+import { SignInUserDto, SignUpUserDto } from '@api/users/schemas/userSchema.js';
 import { PasswordHasher, TokenService } from '@nestjs/authentication';
 import { isEmailUniqueConflict } from '@api/authorization/authorization.service.utils.js';
 import { randomUUID } from 'node:crypto';

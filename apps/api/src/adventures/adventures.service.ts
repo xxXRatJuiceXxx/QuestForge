@@ -1,4 +1,4 @@
-import type { CreateAdventureDto, UpdateAdventureDto } from '@api/schemas/adventureSchema.js';
+import type { CreateAdventureDto, UpdateAdventureDto } from '@api/adventures/schemas/adventureSchema.js';
 import { PrismaService } from '@api/database/prisma.service.js';
 import { publicAdventureSelect } from '@api/adventures/adventure.projection.js';
 import { Injectable } from '@nestjs/common';

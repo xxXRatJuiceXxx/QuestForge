@@ -50,7 +50,14 @@ describe('Adventures (e2e)', () => {
     return prisma.adventure.create({ data: { ...payload, ...data, ownerId } });
   }
   function publicAdventure(value: Adventure): AdventureResponse {
-    return { ...value, createdAt: value.createdAt.toISOString(), updatedAt: value.updatedAt.toISOString() };
+    return {
+      id: value.id,
+      ownerId: value.ownerId,
+      title: value.title,
+      description: value.description,
+      createdAt: value.createdAt.toISOString(),
+      updatedAt: value.updatedAt.toISOString(),
+    };
   }
 
   beforeAll(async () => {
