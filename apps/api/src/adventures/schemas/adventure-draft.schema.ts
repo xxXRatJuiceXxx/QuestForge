@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import { canonicalUuidSchema } from '@api/common/schemas/uuid.schema.js';
 
 const draftSceneSchema = z.object({
-  id: z.uuid(),
+  id: canonicalUuidSchema,
   name: z.string().nonempty(),
   sceneType: z.enum(['START', 'END', 'SCENE']),
   description: z.string().nullable(),
@@ -10,9 +11,9 @@ const draftSceneSchema = z.object({
 });
 
 const draftTransitionSchema = z.object({
-  id: z.uuid(),
-  sourceSceneId: z.uuid(),
-  targetSceneId: z.uuid(),
+  id: canonicalUuidSchema,
+  sourceSceneId: canonicalUuidSchema,
+  targetSceneId: canonicalUuidSchema,
   description: z.string().nullable(),
 });
 

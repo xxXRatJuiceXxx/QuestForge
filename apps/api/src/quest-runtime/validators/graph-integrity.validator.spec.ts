@@ -26,6 +26,13 @@ describe('validateGraphIntegrity', () => {
     );
   });
 
+  it('accepts a directed graph regardless of scene or transition order', () => {
+    const start = { id: 'start', sceneType: 'START' } as const;
+    const entry = { id: 'entry', sourceSceneId: start.id, targetSceneId: a.id };
+    const branch = { id: 'branch', sourceSceneId: start.id, targetSceneId: b.id };
+    expect(() => validateGraphIntegrity([b, a, start], [edge, branch, entry])).not.toThrow();
+  });
+
   it('rejects duplicate scene IDs and multiple starts', () => {
     expect(() => validateGraphIntegrity([a, a], [])).toThrow(GraphIntegrityError);
     const starts = [a, b].map((scene) => ({ ...scene, sceneType: 'START' as const }));

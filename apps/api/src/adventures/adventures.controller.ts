@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Patch, Delete, HttpCode, NotFoundException } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Patch, Delete, HttpCode, NotFoundException, Put } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { AdventuresService } from '@api/adventures/adventures.service.js';
 import type { AuthenticatedUser } from '@api/authorization/authorization.type.js';
@@ -6,6 +6,7 @@ import * as adventureSchema from '@api/adventures/schemas/adventureSchema.js';
 import { createAdventureSchema } from '@api/adventures/schemas/adventureSchema.js';
 import { Prisma } from '@api/generated/prisma/client.js';
 import { AdventureDraftService } from '@api/adventures/draft/adventure-draft.service.js';
+import { type AdventureDraft, adventureDraftSchema } from '@api/adventures/schemas/adventure-draft.schema.js';
 
 @Controller('/adventures')
 export class AdventuresController {
@@ -50,6 +51,16 @@ export class AdventuresController {
   @Get(':adventureId/draft')
   async getDraft(@CurrentUser() authenticatedUser: AuthenticatedUser, @Param('adventureId', ParseUUIDPipe) adventureId: string) {
     return this.adventureDraftService.findAdventureById(authenticatedUser.id, adventureId);
+  }
+
+  @Put(':adventureId/draft')
+  @HttpCode(200)
+  async saveDraft(
+    @CurrentUser() authenticatedUser: AuthenticatedUser,
+    @Param('adventureId', ParseUUIDPipe) adventureId: string,
+    @Body({ schema: adventureDraftSchema }) adventureDraft: AdventureDraft,
+  ): Promise<AdventureDraft> {
+    return this.adventureDraftService.saveDraft(authenticatedUser.id, adventureId, adventureDraft);
   }
 }
 

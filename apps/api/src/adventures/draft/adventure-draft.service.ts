@@ -2,8 +2,8 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import type { AdventureDraft } from '@api/adventures/schemas/adventure-draft.schema.js';
 import { PrismaService } from '@api/database/prisma.service.js';
 import { adventureDraftSelect } from '@api/adventures/adventure.projection.js';
-import type { Prisma } from '@api/generated/prisma/client.js';
-import { calculateSceneDiff, calculateTransitionDiff } from '@api/adventures/draft/adventure-draft.diff.js';
+import { Prisma } from '@api/generated/prisma/client.js';
+import { calculateSceneDiff, calculateTransitionDiff, hasChanges } from '@api/adventures/draft/adventure-draft.diff.js';
 import { validateGraphIntegrity } from '@api/quest-runtime/validators/graph-integrity.validator.js';
 import { GraphIntegrityError } from '@api/quest-runtime/errors/graph-integrity.error.js';
 
@@ -23,38 +23,65 @@ export class AdventureDraftService {
   }
 
   async saveDraft(userId: string, adventureId: string, draft: AdventureDraft): Promise<AdventureDraft> {
-    try {
-      validateGraphIntegrity(draft.scenes, draft.transitions);
-    } catch (error) {
-      if (error instanceof GraphIntegrityError) throw new BadRequestException(error.message);
-      throw error;
-    }
-    return this.prisma.$transaction(async (tx) => {
-      await this.incrementDraftRevision(tx, userId, adventureId, draft.draftRevision);
-      const existingDraft = await this.findAdventureById(userId, adventureId, tx);
-      const sceneDiff = calculateSceneDiff(existingDraft.scenes, draft.scenes);
-      const transitionDiff = calculateTransitionDiff(existingDraft.transitions, draft.transitions);
-      if (transitionDiff.toDelete.length > 0) await tx.transition.deleteMany({ where: { adventureId, id: { in: transitionDiff.toDelete } } });
-      await this.releaseStartScene(tx, adventureId, existingDraft, draft);
-      await this.saveScenes(tx, adventureId, sceneDiff);
-      await this.updateTransitions(tx, adventureId, transitionDiff.toUpdate);
-      if (sceneDiff.toDelete.length > 0) await tx.scene.deleteMany({ where: { adventureId, id: { in: sceneDiff.toDelete } } });
-      if (transitionDiff.toCreate.length > 0) {
-        await tx.transition.createMany({
-          data: transitionDiff.toCreate.map((transition) => ({
-            ...transition,
-            adventureId,
-          })),
-        });
-      }
-      return this.findAdventureById(userId, adventureId, tx);
+    return this.prisma
+      .$transaction(async (tx) => {
+        const existingDraft = await this.findAdventureById(userId, adventureId, tx);
+        if (existingDraft.draftRevision !== draft.draftRevision) {
+          throw new ConflictException('Draft revision conflict');
+        }
+        validateGraphIntegrity(draft.scenes, draft.transitions);
+
+        const sceneDiff = calculateSceneDiff(existingDraft.scenes, draft.scenes);
+        const transitionDiff = calculateTransitionDiff(existingDraft.transitions, draft.transitions);
+        if (!hasChanges(sceneDiff) && !hasChanges(transitionDiff)) {
+          // Prisma can load relations in separate queries. Recheck the revision before returning the graph.
+          const currentRevision = await this.findDraftRevision(tx, userId, adventureId);
+          if (currentRevision !== draft.draftRevision) throw new ConflictException('Draft revision conflict');
+          return existingDraft;
+        }
+
+        await this.incrementDraftRevision(tx, userId, adventureId, draft.draftRevision);
+        if (transitionDiff.toDelete.length > 0) {
+          await tx.transition.deleteMany({ where: { adventureId, id: { in: transitionDiff.toDelete } } });
+        }
+        await this.releaseStartScene(tx, adventureId, existingDraft, draft);
+        await this.saveScenes(tx, adventureId, sceneDiff);
+        await this.updateTransitions(tx, adventureId, transitionDiff.toUpdate);
+        if (sceneDiff.toDelete.length > 0) {
+          await tx.scene.deleteMany({ where: { adventureId, id: { in: sceneDiff.toDelete } } });
+        }
+        if (transitionDiff.toCreate.length > 0) {
+          await tx.transition.createMany({
+            data: transitionDiff.toCreate.map((transition) => ({ ...transition, adventureId })),
+          });
+        }
+        return this.findAdventureById(userId, adventureId, tx);
+      })
+      .catch((error: unknown) => {
+        if (error instanceof GraphIntegrityError) throw new BadRequestException(error.message);
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+          throw new BadRequestException('Scene or transition ID is already in use');
+        }
+        throw error;
+      });
+  }
+
+  private async findDraftRevision(tx: Prisma.TransactionClient, userId: string, adventureId: string): Promise<number> {
+    const draft = await tx.adventure.findUnique({
+      where: { id: adventureId, ownerId: userId },
+      select: { draftRevision: true },
     });
+    if (!draft) throw new NotFoundException('Adventure not found');
+    return draft.draftRevision;
   }
 
   private async incrementDraftRevision(tx: Prisma.TransactionClient, userId: string, adventureId: string, draftRevision: number): Promise<void> {
-    const { count } = await tx.adventure.updateMany({ where: { id: adventureId, ownerId: userId, draftRevision }, data: { draftRevision: { increment: 1 } } });
+    const { count } = await tx.adventure.updateMany({
+      where: { id: adventureId, ownerId: userId, draftRevision },
+      data: { draftRevision: { increment: 1 } },
+    });
     if (count === 0) {
-      await this.findAdventureById(userId, adventureId, tx);
+      await this.findDraftRevision(tx, userId, adventureId);
       throw new ConflictException('Draft revision conflict');
     }
   }
@@ -67,7 +94,9 @@ export class AdventureDraftService {
   }
 
   private async saveScenes(tx: Prisma.TransactionClient, adventureId: string, sceneDiff: ReturnType<typeof calculateSceneDiff>): Promise<void> {
-    if (sceneDiff.toCreate.length > 0) await tx.scene.createMany({ data: sceneDiff.toCreate.map((scene) => ({ ...scene, adventureId })) });
+    if (sceneDiff.toCreate.length > 0) {
+      await tx.scene.createMany({ data: sceneDiff.toCreate.map((scene) => ({ ...scene, adventureId })) });
+    }
     for (const { id, ...data } of sceneDiff.toUpdate) {
       await tx.scene.update({ where: { id, adventureId }, data });
     }

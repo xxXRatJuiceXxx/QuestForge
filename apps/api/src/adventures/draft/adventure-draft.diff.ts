@@ -14,6 +14,10 @@ interface DiffResult<T> {
   toDelete: string[];
 }
 
+export function hasChanges(diff: DiffResult<unknown>): boolean {
+  return diff.toCreate.length > 0 || diff.toUpdate.length > 0 || diff.toDelete.length > 0;
+}
+
 export function calculateDiff<T extends { id: string }>(
   existingItems: readonly T[],
   incomingItems: readonly T[],
