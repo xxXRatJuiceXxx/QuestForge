@@ -4,3 +4,10 @@ export class GraphIntegrityError extends Error {
     this.name = 'GraphIntegrityError';
   }
 }
+
+export class AdventureGraphError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'AdventureGraphError';
+  }
+}

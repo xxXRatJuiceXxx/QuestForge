@@ -34,3 +34,21 @@ export const adventureDraftSelect = {
     select: draftTransitionSelect,
   },
 } satisfies Prisma.AdventureSelect;
+
+export const publicAdventureVersionSelect = {
+  id: true,
+  adventureId: true,
+  version: true,
+  draftRevision: true,
+  publishedAt: true,
+} satisfies Prisma.AdventureVersionSelect;
+
+export const adventurePublicationSelect = {
+  ...adventureDraftSelect,
+  title: true,
+  description: true,
+} satisfies Prisma.AdventureSelect;
+
+export type AdventurePublicationData = Prisma.AdventureGetPayload<{
+  select: typeof adventurePublicationSelect;
+}>;

@@ -7,12 +7,17 @@ import { createAdventureSchema } from '@api/adventures/schemas/adventureSchema.j
 import { Prisma } from '@api/generated/prisma/client.js';
 import { AdventureDraftService } from '@api/adventures/draft/adventure-draft.service.js';
 import { type AdventureDraft, adventureDraftSchema } from '@api/adventures/schemas/adventure-draft.schema.js';
+import { AdventurePublicationService } from '@api/adventures/publication/adventure-publication.service.js';
+import { type PublishAdventureDto, publishAdventureSchema } from '@api/adventures/schemas/adventure-publication.schema.js';
+import { HttpStatus, Res } from '@nestjs/common';
+import type { Response } from 'express';
 
 @Controller('/adventures')
 export class AdventuresController {
   constructor(
     private readonly adventuresService: AdventuresService,
     private readonly adventureDraftService: AdventureDraftService,
+    private readonly adventurePublicationService: AdventurePublicationService,
   ) {}
 
   @Post()
@@ -61,6 +66,19 @@ export class AdventuresController {
     @Body({ schema: adventureDraftSchema }) adventureDraft: AdventureDraft,
   ): Promise<AdventureDraft> {
     return this.adventureDraftService.saveDraft(authenticatedUser.id, adventureId, adventureDraft);
+  }
+
+  @Post(':adventureId/publish')
+  @HttpCode(200)
+  async publishAdventure(
+    @CurrentUser() authenticatedUser: AuthenticatedUser,
+    @Param('adventureId', ParseUUIDPipe) adventureId: string,
+    @Body({ schema: publishAdventureSchema }) { draftRevision }: PublishAdventureDto,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const { version, created } = await this.adventurePublicationService.publishAdventure(authenticatedUser.id, adventureId, draftRevision);
+    response.status(created ? HttpStatus.CREATED : HttpStatus.OK);
+    return version;
   }
 }
 
