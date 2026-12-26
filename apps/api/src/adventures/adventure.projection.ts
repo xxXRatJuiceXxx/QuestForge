@@ -8,3 +8,29 @@ export const publicAdventureSelect = {
   createdAt: true,
   updatedAt: true,
 } satisfies Prisma.AdventureSelect;
+
+export const draftSceneSelect = {
+  id: true,
+  name: true,
+  description: true,
+  sceneType: true,
+  coordinateX: true,
+  coordinateY: true,
+} satisfies Prisma.SceneSelect;
+
+export const draftTransitionSelect = {
+  id: true,
+  sourceSceneId: true,
+  targetSceneId: true,
+  description: true,
+} satisfies Prisma.TransitionSelect;
+
+export const adventureDraftSelect = {
+  draftRevision: true,
+  scenes: {
+    select: draftSceneSelect,
+  },
+  transitions: {
+    select: draftTransitionSelect,
+  },
+} satisfies Prisma.AdventureSelect;

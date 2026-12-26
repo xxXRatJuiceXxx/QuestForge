@@ -5,10 +5,14 @@ import type { AuthenticatedUser } from '@api/authorization/authorization.type.js
 import * as adventureSchema from '@api/adventures/schemas/adventureSchema.js';
 import { createAdventureSchema } from '@api/adventures/schemas/adventureSchema.js';
 import { Prisma } from '@api/generated/prisma/client.js';
+import { AdventureDraftService } from '@api/adventures/draft/adventure-draft.service.js';
 
 @Controller('/adventures')
 export class AdventuresController {
-  constructor(private readonly adventuresService: AdventuresService) {}
+  constructor(
+    private readonly adventuresService: AdventuresService,
+    private readonly adventureDraftService: AdventureDraftService,
+  ) {}
 
   @Post()
   async createAdventure(
@@ -41,6 +45,11 @@ export class AdventuresController {
   @Delete(':adventureId')
   async deleteAdventureById(@CurrentUser() authenticatedUser: AuthenticatedUser, @Param('adventureId', ParseUUIDPipe) adventureId: string) {
     return await this.adventuresService.deleteAdventureById(authenticatedUser.id, adventureId).catch(rethrowAdventureNotFound);
+  }
+
+  @Get(':adventureId/draft')
+  async getDraft(@CurrentUser() authenticatedUser: AuthenticatedUser, @Param('adventureId', ParseUUIDPipe) adventureId: string) {
+    return this.adventureDraftService.findAdventureById(authenticatedUser.id, adventureId);
   }
 }
 
