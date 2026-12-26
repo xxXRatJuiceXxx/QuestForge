@@ -2,6 +2,7 @@ import type { CreateAdventureDto, UpdateAdventureDto } from '@api/adventures/sch
 import { PrismaService } from '@api/database/prisma.service.js';
 import { publicAdventureSelect } from '@api/adventures/adventure.projection.js';
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from '@api/generated/prisma/client.js';
 
 @Injectable()
 export class AdventuresService {
@@ -27,7 +28,18 @@ export class AdventuresService {
   }
 
   async updateAdventureById(authUserId: string, adventureId: string, updateAdventureDto: UpdateAdventureDto) {
-    return await this.prismaService.adventure.update({ where: { id: adventureId, ownerId: authUserId }, data: { ...updateAdventureDto }, select: publicAdventureSelect });
+    const { title, description } = updateAdventureDto;
+    const differences: Prisma.AdventureWhereInput[] = [];
+    if (title !== undefined) differences.push({ title: { not: title } });
+    if (description !== undefined) differences.push({ description: { not: description } });
+
+    const [updated] = await this.prismaService.adventure.updateManyAndReturn({
+      where: { id: adventureId, ownerId: authUserId, OR: differences },
+      data: { title, description, draftRevision: { increment: 1 } },
+      select: publicAdventureSelect,
+    });
+
+    return updated ?? this.findAdventureById(authUserId, adventureId);
   }
 
   async deleteAdventureById(authUserId: string, adventureId: string) {

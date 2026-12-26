@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import type { AdventureSnapshot, Scene, Transition } from '@api/quest-runtime/schemas/adventure-snapshot.schema.js';
-import { validateAdventureGraph } from '@api/quest-runtime/schemas/validators/adventure-graph.validator.js';
+import { validateAdventureGraph } from '@api/quest-runtime/validators/adventure-graph.validator.js';
 
 const start: Scene = { id: randomUUID(), name: 'Gate', sceneType: 'START', description: null };
 const forest: Scene = { id: randomUUID(), name: 'Forest', sceneType: 'SCENE', description: 'Follow the path' };

@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import { canonicalUuidSchema } from '@api/common/schemas/uuid.schema.js';
 
 export const baseSceneSchema = z.object({
-  id: z.uuid(),
+  id: canonicalUuidSchema,
   name: z.string().trim().nonempty(),
 });
 
@@ -21,9 +22,9 @@ export const sceneSchema = z.discriminatedUnion('sceneType', [
 ]);
 
 export const transitionSchema = z.object({
-  id: z.uuid(),
-  sourceSceneId: z.uuid(),
-  targetSceneId: z.uuid(),
+  id: canonicalUuidSchema,
+  sourceSceneId: canonicalUuidSchema,
+  targetSceneId: canonicalUuidSchema,
   description: z.string().trim().nonempty().nullable(),
 });
 
