@@ -1,0 +1,127 @@
+import { randomUUID } from 'node:crypto';
+import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import { Test, type TestingModule } from '@nestjs/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { adventurePublicationSelect, publicAdventureVersionSelect, type AdventurePublicationData } from '@api/adventures/adventure.projection.js';
+import { AdventurePublicationService } from '@api/adventures/publication/adventure-publication.service.js';
+import { PrismaService } from '@api/database/prisma.service.js';
+
+const ownerId = randomUUID();
+const adventureId = randomUUID();
+const startId = randomUUID();
+const endId = randomUUID();
+const draftRevision = 4;
+const draft: AdventurePublicationData = {
+  draftRevision,
+  title: 'Moonlit gate',
+  description: 'Reach the castle',
+  scenes: [
+    { id: startId, name: 'Gate', sceneType: 'START', description: null, coordinateX: 10, coordinateY: 0 },
+    { id: endId, name: 'Castle', sceneType: 'END', description: null, coordinateX: 30, coordinateY: 20 },
+  ],
+  transitions: [{ id: randomUUID(), sourceSceneId: startId, targetSceneId: endId, description: null }],
+};
+
+function makeTransaction() {
+  return {
+    $queryRaw: vi.fn().mockResolvedValue([{ draftRevision }]),
+    adventure: { findUnique: vi.fn().mockResolvedValue(draft) },
+    adventureVersion: {
+      findUnique: vi.fn().mockResolvedValue(null),
+      aggregate: vi.fn().mockResolvedValue({ _max: { version: null } }),
+      create: vi.fn(),
+    },
+  };
+}
+
+describe('AdventurePublicationService', () => {
+  let module: TestingModule;
+  let service: AdventurePublicationService;
+  let tx: ReturnType<typeof makeTransaction>;
+
+  beforeEach(async () => {
+    tx = makeTransaction();
+    const prisma = { $transaction: (work: (client: typeof tx) => Promise<unknown>) => work(tx) };
+    module = await Test.createTestingModule({
+      providers: [AdventurePublicationService, { provide: PrismaService, useValue: prisma }],
+    }).compile();
+    service = module.get(AdventurePublicationService);
+  });
+
+  afterEach(async () => {
+    await module.close();
+  });
+
+  it.each([
+    { latest: null, expected: 1 },
+    { latest: 6, expected: 7 },
+  ])('publishes version $expected with a normalized snapshot when the latest version is $latest', async ({ latest, expected }) => {
+    tx.adventureVersion.aggregate.mockResolvedValueOnce({ _max: { version: latest } });
+    const version = { id: randomUUID(), adventureId, version: expected, draftRevision, publishedAt: new Date() };
+    tx.adventureVersion.create.mockResolvedValueOnce(version);
+
+    await expect(service.publishAdventure(ownerId, adventureId, draftRevision)).resolves.toEqual({ version, created: true });
+    expect(tx.adventure.findUnique).toHaveBeenCalledWith({ where: { id: adventureId, ownerId }, select: adventurePublicationSelect });
+    expect(tx.adventureVersion.aggregate).toHaveBeenCalledWith({ where: { adventureId }, _max: { version: true } });
+    expect(tx.adventureVersion.create).toHaveBeenCalledOnce();
+    expect(tx.adventureVersion.create).toHaveBeenCalledWith({
+      data: {
+        adventureId,
+        draftRevision,
+        version: expected,
+        snapshot: {
+          schemaVersion: 1,
+          title: draft.title,
+          description: draft.description,
+          scenes: [
+            { id: startId, sceneType: 'START', name: 'Gate', description: null },
+            { id: endId, sceneType: 'END', name: 'Castle', description: null },
+          ],
+          transitions: draft.transitions,
+        },
+      },
+      select: publicAdventureVersionSelect,
+    });
+  });
+
+  it('returns the already published version for the current revision', async () => {
+    const version = { id: randomUUID(), adventureId, version: 3, draftRevision, publishedAt: new Date() };
+    tx.adventureVersion.findUnique.mockResolvedValueOnce(version);
+
+    await expect(service.publishAdventure(ownerId, adventureId, draftRevision)).resolves.toEqual({ version, created: false });
+    expect(tx.adventureVersion.findUnique).toHaveBeenCalledWith({
+      where: { adventureId_draftRevision: { adventureId, draftRevision } },
+      select: publicAdventureVersionSelect,
+    });
+    expect(tx.adventureVersion.aggregate).not.toHaveBeenCalled();
+    expect(tx.adventureVersion.create).not.toHaveBeenCalled();
+  });
+
+  it('rejects an absent or foreign adventure before loading its graph', async () => {
+    tx.$queryRaw.mockResolvedValueOnce([]);
+    await expect(service.publishAdventure(ownerId, adventureId, draftRevision)).rejects.toBeInstanceOf(NotFoundException);
+    expect(tx.adventure.findUnique).not.toHaveBeenCalled();
+    expect(tx.adventureVersion.create).not.toHaveBeenCalled();
+  });
+
+  it('rejects a stale revision before looking up or creating a version', async () => {
+    await expect(service.publishAdventure(ownerId, adventureId, draftRevision - 1)).rejects.toBeInstanceOf(ConflictException);
+    expect(tx.adventureVersion.findUnique).not.toHaveBeenCalled();
+    expect(tx.adventureVersion.create).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { label: 'snapshot schema', patch: { title: '   ' } },
+    { label: 'graph without an END', patch: { scenes: [draft.scenes[0]], transitions: [] } },
+  ])('reports an invalid $label as BadRequest without creating a version', async ({ patch }) => {
+    tx.adventure.findUnique.mockResolvedValueOnce({ ...draft, ...patch });
+    await expect(service.publishAdventure(ownerId, adventureId, draftRevision)).rejects.toBeInstanceOf(BadRequestException);
+    expect(tx.adventureVersion.create).not.toHaveBeenCalled();
+  });
+
+  it('propagates an unexpected storage error', async () => {
+    const error = new Error('Storage unavailable');
+    tx.adventureVersion.create.mockRejectedValueOnce(error);
+    await expect(service.publishAdventure(ownerId, adventureId, draftRevision)).rejects.toBe(error);
+  });
+});
