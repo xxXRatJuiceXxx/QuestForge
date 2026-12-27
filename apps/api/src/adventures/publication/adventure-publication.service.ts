@@ -47,6 +47,7 @@ export class AdventurePublicationService {
           data: {
             adventureId,
             draftRevision,
+            title: snapshot.title,
             version: nextVersion,
             snapshot,
           },

@@ -7,6 +7,7 @@ import { AuthorizationModule } from '@api/authorization/authorization.module.js'
 import { AuthenticationModule } from '@nestjs/authentication';
 import { SessionsModule } from '@api/sessions/sessions.module.js';
 import { AdventuresModule } from '@api/adventures/adventures.module.js';
+import { PlaythroughsModule } from '@api/playthroughs/playthroughs.module.js';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { AdventuresModule } from '@api/adventures/adventures.module.js';
     AuthorizationModule,
     UsersModule,
     AdventuresModule,
+    PlaythroughsModule,
     SessionsModule,
     ConfigModule.forRoot({
       isGlobal: true,

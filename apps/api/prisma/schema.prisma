@@ -112,6 +112,7 @@ model AdventureVersion {
   adventureId   String        @map("adventure_id") @db.Uuid
   adventure     Adventure     @relation(fields: [adventureId], references: [id], onDelete: Restrict)
   version       Int
+  title         String
   snapshot      Json          @db.JsonB
   publishedAt   DateTime      @default(now()) @map("published_at")
   draftRevision Int           @map("draft_revision")
@@ -140,7 +141,7 @@ model Playthrough {
   updatedAt          DateTime          @updatedAt @map("updated_at")
   completedAt        DateTime?         @map("completed_at")
 
-  @@index([userId])
+  @@index([userId, updatedAt])
   @@index([adventureVersionId])
   @@map("playthroughs")
 }

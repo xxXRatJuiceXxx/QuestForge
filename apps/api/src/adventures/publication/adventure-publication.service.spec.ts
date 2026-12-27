@@ -68,6 +68,7 @@ describe('AdventurePublicationService', () => {
       data: {
         adventureId,
         draftRevision,
+        title: draft.title,
         version: expected,
         snapshot: {
           schemaVersion: 1,
