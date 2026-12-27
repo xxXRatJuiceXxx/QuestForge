@@ -106,6 +106,26 @@ describe('Adventure publication (e2e)', () => {
     expect((stored.snapshot as AdventureSnapshot).scenes).toHaveLength(snapshot.scenes.length);
   });
 
+  it('returns 409 when the owner deletes a published adventure and preserves the published version', async () => {
+    const { adventureId } = await createPublishableDraft();
+    const published = await publish(adventureId, 0).expect(201);
+    const { id } = published.body as PublishedVersion;
+    const before = await prisma.adventureVersion.findUniqueOrThrow({ where: { id } });
+
+    await http()
+      .delete('/adventures/' + adventureId)
+      .auth(stranger.accessToken, { type: 'bearer' })
+      .expect(404);
+    const deletion = await http()
+      .delete('/adventures/' + adventureId)
+      .auth(owner.accessToken, { type: 'bearer' })
+      .expect(409);
+    expect(deletion.body).toMatchObject({ message: 'Published adventures cannot be deleted' });
+
+    expect(await prisma.adventure.findUniqueOrThrow({ where: { id: adventureId } })).toMatchObject({ ownerId: owner.id });
+    expect(await prisma.adventureVersion.findUniqueOrThrow({ where: { id } })).toEqual(before);
+  });
+
   it('returns 200 with the same version on a repeated publish of the current revision', async () => {
     const { adventureId } = await createPublishableDraft();
     const first = await publish(adventureId, 0).expect(201);

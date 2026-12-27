@@ -1,8 +1,8 @@
 import type { CreateAdventureDto, UpdateAdventureDto } from '@api/adventures/schemas/adventureSchema.js';
 import { PrismaService } from '@api/database/prisma.service.js';
 import { publicAdventureSelect } from '@api/adventures/adventure.projection.js';
-import { Injectable } from '@nestjs/common';
-import type { Prisma } from '@api/generated/prisma/client.js';
+import { ConflictException, Injectable } from '@nestjs/common';
+import { Prisma } from '@api/generated/prisma/client.js';
 
 @Injectable()
 export class AdventuresService {
@@ -43,6 +43,13 @@ export class AdventuresService {
   }
 
   async deleteAdventureById(authUserId: string, adventureId: string) {
-    await this.prismaService.adventure.delete({ where: { id: adventureId, ownerId: authUserId } });
+    try {
+      await this.prismaService.adventure.delete({ where: { id: adventureId, ownerId: authUserId } });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
+        throw new ConflictException('Published adventures cannot be deleted');
+      }
+      throw error;
+    }
   }
 }

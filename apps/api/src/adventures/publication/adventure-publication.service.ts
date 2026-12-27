@@ -17,9 +17,6 @@ export class AdventurePublicationService {
         const currentRevision = await this.lockAdventure(tx, ownerId, adventureId);
 
         if (currentRevision !== draftRevision) throw new ConflictException('Draft revision conflict');
-        const adventure = await tx.adventure.findUnique({ where: { id: adventureId, ownerId }, select: adventurePublicationSelect });
-        if (!adventure) throw new NotFoundException('Adventure not found');
-        if (adventure.draftRevision !== draftRevision) throw new ConflictException('Draft revision conflict');
         const existingVersion = await tx.adventureVersion.findUnique({
           where: {
             adventureId_draftRevision: {
@@ -36,6 +33,9 @@ export class AdventurePublicationService {
             created: false,
           };
         }
+
+        const adventure = await tx.adventure.findUnique({ where: { id: adventureId, ownerId }, select: adventurePublicationSelect });
+        if (!adventure) throw new NotFoundException('Adventure not found');
         const snapshot = convertToAdventureSnapshot(adventure);
         validateAdventureGraph(snapshot);
         const { _max } = await tx.adventureVersion.aggregate({
