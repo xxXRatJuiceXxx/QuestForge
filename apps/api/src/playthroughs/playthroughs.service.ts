@@ -1,11 +1,11 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@api/database/prisma.service.js';
-import { AdventureSnapshot, adventureSnapshotSchema } from '@api/quest-runtime/schemas/adventure-snapshot.schema.js';
+import { type AdventureSnapshot, adventureSnapshotSchema } from '@api/quest-runtime/schemas/adventure-snapshot.schema.js';
 import { advanceScene, getStartScene } from '@api/quest-runtime/engine/adventure-engine.js';
 import { playthroughListItemSelect, playthroughWithSnapshotSelect, publicPlaythroughSelect } from '@api/playthroughs/playthrough.projection.js';
 import { mapPlaythroughState, type PlaythroughState } from '@api/playthroughs/playthrough.mapper.js';
 import { InvalidTransitionError, PlaythroughCompletedError } from '@api/quest-runtime/errors/adventure-engine.error.js';
-import { AdvanceSceneResult } from '@api/quest-runtime/engine/adventure-engine.types.js';
+import type { AdvanceSceneResult } from '@api/quest-runtime/engine/adventure-engine.types.js';
 
 @Injectable()
 export class PlaythroughsService {
@@ -14,7 +14,7 @@ export class PlaythroughsService {
   public async createPlaythrough(userId: string, adventureVersionId: string): Promise<PlaythroughState> {
     const adventureVersion = await this.prisma.adventureVersion.findUnique({
       where: { id: adventureVersionId },
-      select: { id: true, snapshot: true },
+      select: { snapshot: true },
     });
     if (!adventureVersion) throw new NotFoundException('Adventure version not found');
     const snapshot = adventureSnapshotSchema.parse(adventureVersion.snapshot);
@@ -48,7 +48,7 @@ export class PlaythroughsService {
   }
 
   public async getMyPlaythroughs(userId: string) {
-    return this.prisma.playthrough.findMany({ where: { userId }, select: playthroughListItemSelect, orderBy: { updatedAt: 'desc' } });
+    return this.prisma.playthrough.findMany({ where: { userId }, select: playthroughListItemSelect, orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }] });
   }
 
   private async findPlaythroughWithSnapshot(userId: string, playthroughId: string) {
