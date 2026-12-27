@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Patch, Delete, HttpCode, NotFoundException, Put } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Put, Res } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { AdventuresService } from '@api/adventures/adventures.service.js';
 import type { AuthenticatedUser } from '@api/authorization/authorization.type.js';
@@ -9,7 +9,6 @@ import { AdventureDraftService } from '@api/adventures/draft/adventure-draft.ser
 import { type AdventureDraft, adventureDraftSchema } from '@api/adventures/schemas/adventure-draft.schema.js';
 import { AdventurePublicationService } from '@api/adventures/publication/adventure-publication.service.js';
 import { type PublishAdventureDto, publishAdventureSchema } from '@api/adventures/schemas/adventure-publication.schema.js';
-import { HttpStatus, Res } from '@nestjs/common';
 import type { Response } from 'express';
 
 @Controller('/adventures')
@@ -69,7 +68,6 @@ export class AdventuresController {
   }
 
   @Post(':adventureId/publish')
-  @HttpCode(200)
   async publishAdventure(
     @CurrentUser() authenticatedUser: AuthenticatedUser,
     @Param('adventureId', ParseUUIDPipe) adventureId: string,

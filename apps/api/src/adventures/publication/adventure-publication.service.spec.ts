@@ -68,6 +68,7 @@ describe('AdventurePublicationService', () => {
       data: {
         adventureId,
         draftRevision,
+        title: draft.title,
         version: expected,
         snapshot: {
           schemaVersion: 1,
@@ -84,7 +85,7 @@ describe('AdventurePublicationService', () => {
     });
   });
 
-  it('returns the already published version for the current revision', async () => {
+  it('returns the already published version for the current revision without loading the graph', async () => {
     const version = { id: randomUUID(), adventureId, version: 3, draftRevision, publishedAt: new Date() };
     tx.adventureVersion.findUnique.mockResolvedValueOnce(version);
 
@@ -93,6 +94,7 @@ describe('AdventurePublicationService', () => {
       where: { adventureId_draftRevision: { adventureId, draftRevision } },
       select: publicAdventureVersionSelect,
     });
+    expect(tx.adventure.findUnique).not.toHaveBeenCalled();
     expect(tx.adventureVersion.aggregate).not.toHaveBeenCalled();
     expect(tx.adventureVersion.create).not.toHaveBeenCalled();
   });
@@ -116,6 +118,19 @@ describe('AdventurePublicationService', () => {
   ])('reports an invalid $label as BadRequest without creating a version', async ({ patch }) => {
     tx.adventure.findUnique.mockResolvedValueOnce({ ...draft, ...patch });
     await expect(service.publishAdventure(ownerId, adventureId, draftRevision)).rejects.toBeInstanceOf(BadRequestException);
+    expect(tx.adventureVersion.create).not.toHaveBeenCalled();
+  });
+
+  it('translates a graph integrity violation to BadRequest and preserves the message', async () => {
+    const missingSceneId = randomUUID();
+    tx.adventure.findUnique.mockResolvedValueOnce({
+      ...draft,
+      transitions: [{ ...draft.transitions[0], targetSceneId: missingSceneId }],
+    });
+
+    const publication = service.publishAdventure(ownerId, adventureId, draftRevision);
+    await expect(publication).rejects.toThrow(BadRequestException);
+    await expect(publication).rejects.toThrow(`Target scene not found: ${missingSceneId}`);
     expect(tx.adventureVersion.create).not.toHaveBeenCalled();
   });
 
