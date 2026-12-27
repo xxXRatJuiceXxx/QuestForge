@@ -1,11 +1,12 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { ResourceNotFoundError } from '@api/common/errors/resource-not-found.error.js';
+import { RevisionConflictError } from '@api/common/errors/revision-conflict.error.js';
+import { AdventureStateError, PlaythroughCompletedError } from '@api/quest-runtime/errors/adventure-engine.error.js';
 import { PrismaService } from '@api/database/prisma.service.js';
-import { type AdventureSnapshot, adventureSnapshotSchema } from '@api/quest-runtime/schemas/adventure-snapshot.schema.js';
+import { adventureSnapshotSchema } from '@api/quest-runtime/schemas/adventure-snapshot.schema.js';
 import { advanceScene, getStartScene } from '@api/quest-runtime/engine/adventure-engine.js';
 import { playthroughListItemSelect, playthroughWithSnapshotSelect, publicPlaythroughSelect } from '@api/playthroughs/playthrough.projection.js';
 import { mapPlaythroughState, type PlaythroughState } from '@api/playthroughs/playthrough.mapper.js';
-import { InvalidTransitionError, PlaythroughCompletedError } from '@api/quest-runtime/errors/adventure-engine.error.js';
-import type { AdvanceSceneResult } from '@api/quest-runtime/engine/adventure-engine.types.js';
 
 @Injectable()
 export class PlaythroughsService {
@@ -16,8 +17,8 @@ export class PlaythroughsService {
       where: { id: adventureVersionId },
       select: { snapshot: true },
     });
-    if (!adventureVersion) throw new NotFoundException('Adventure version not found');
-    const snapshot = adventureSnapshotSchema.parse(adventureVersion.snapshot);
+    if (!adventureVersion) throw new ResourceNotFoundError('Adventure version not found');
+    const snapshot = parsePublishedSnapshot(adventureVersion.snapshot);
     const startScene = getStartScene(snapshot);
     const playthrough = await this.prisma.playthrough.create({ data: { adventureVersionId, userId, currentSceneId: startScene.id }, select: publicPlaythroughSelect });
     return mapPlaythroughState(playthrough, snapshot);
@@ -30,9 +31,9 @@ export class PlaythroughsService {
 
   public async advancePlaythrough(userId: string, playthroughId: string, transitionId: string, revision: number): Promise<PlaythroughState> {
     const { playthrough, snapshot } = await this.findPlaythroughWithSnapshot(userId, playthroughId);
-    if (playthrough.status === 'COMPLETED') throw new ConflictException('Playthrough is completed');
-    if (playthrough.revision !== revision) throw new ConflictException('Playthrough revision conflict');
-    const advanceSceneResult = this.resolveTransition(snapshot, playthrough.currentSceneId, transitionId);
+    if (playthrough.status === 'COMPLETED') throw new PlaythroughCompletedError('Playthrough is completed');
+    if (playthrough.revision !== revision) throw new RevisionConflictError('Playthrough revision conflict');
+    const advanceSceneResult = advanceScene(snapshot, playthrough.currentSceneId, transitionId);
     const [updatedPlaythrough] = await this.prisma.playthrough.updateManyAndReturn({
       where: { id: playthroughId, userId, revision, status: 'IN_PROGRESS' },
       data: {
@@ -43,7 +44,7 @@ export class PlaythroughsService {
       },
       select: publicPlaythroughSelect,
     });
-    if (!updatedPlaythrough) throw new ConflictException('Playthrough state conflict');
+    if (!updatedPlaythrough) throw new RevisionConflictError('Playthrough state conflict');
     return mapPlaythroughState(updatedPlaythrough, snapshot);
   }
 
@@ -53,19 +54,15 @@ export class PlaythroughsService {
 
   private async findPlaythroughWithSnapshot(userId: string, playthroughId: string) {
     const result = await this.prisma.playthrough.findUnique({ where: { id: playthroughId, userId }, select: playthroughWithSnapshotSelect });
-    if (!result) throw new NotFoundException('Playthrough not found');
+    if (!result) throw new ResourceNotFoundError('Playthrough not found');
     const { adventureVersion, ...playthrough } = result;
-    const snapshot = adventureSnapshotSchema.parse(adventureVersion.snapshot);
+    const snapshot = parsePublishedSnapshot(adventureVersion.snapshot);
     return { playthrough, snapshot };
   }
+}
 
-  private resolveTransition(snapshot: AdventureSnapshot, currentSceneId: string, transitionId: string): AdvanceSceneResult {
-    try {
-      return advanceScene(snapshot, currentSceneId, transitionId);
-    } catch (error: unknown) {
-      if (error instanceof InvalidTransitionError) throw new BadRequestException(error.message);
-      if (error instanceof PlaythroughCompletedError) throw new ConflictException(error.message);
-      throw error;
-    }
-  }
+function parsePublishedSnapshot(snapshot: unknown) {
+  const result = adventureSnapshotSchema.safeParse(snapshot);
+  if (!result.success) throw new AdventureStateError('Published snapshot is invalid', { cause: result.error });
+  return result.data;
 }

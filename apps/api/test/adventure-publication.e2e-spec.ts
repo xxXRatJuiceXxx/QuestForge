@@ -120,7 +120,7 @@ describe('Adventure publication (e2e)', () => {
       .delete('/adventures/' + adventureId)
       .auth(owner.accessToken, { type: 'bearer' })
       .expect(409);
-    expect(deletion.body).toMatchObject({ message: 'Published adventures cannot be deleted' });
+    expect(deletion.body).toMatchObject({ code: 'RESOURCE_CONFLICT', message: 'Published adventures cannot be deleted' });
 
     expect(await prisma.adventure.findUniqueOrThrow({ where: { id: adventureId } })).toMatchObject({ ownerId: owner.id });
     expect(await prisma.adventureVersion.findUniqueOrThrow({ where: { id } })).toEqual(before);
@@ -151,7 +151,8 @@ describe('Adventure publication (e2e)', () => {
       .auth(owner.accessToken, { type: 'bearer' })
       .send({ title: 'The northern gate' })
       .expect(200);
-    await publish(adventureId, 0).expect(409);
+    const conflict = await publish(adventureId, 0).expect(409);
+    expect(conflict.body).toMatchObject({ code: 'REVISION_CONFLICT', message: 'Draft revision conflict' });
     const next = await publish(adventureId, 1).expect(201);
     expect(next.body).toMatchObject({ adventureId, version: 2, draftRevision: 1 });
 
@@ -164,7 +165,7 @@ describe('Adventure publication (e2e)', () => {
   it('rejects an incomplete graph and leaves the draft unpublished', async () => {
     const adventureId = await createDraft();
     const response = await publish(adventureId, 0).expect(400);
-    expect(response.body).toMatchObject({ message: 'START scene is missing' });
+    expect(response.body).toMatchObject({ code: 'ADVENTURE_GRAPH_INVALID', message: 'START scene is missing' });
     expect(await prisma.adventureVersion.count({ where: { adventureId } })).toBe(0);
     expect(await prisma.adventure.findUniqueOrThrow({ where: { id: adventureId } })).toMatchObject({ draftRevision: 0 });
   });
@@ -172,7 +173,15 @@ describe('Adventure publication (e2e)', () => {
   it('rejects a valid draft whose regular scene has no publication description', async () => {
     const { adventureId } = await createPublishableDraft();
     await prisma.scene.create({ data: { adventureId, sceneType: 'SCENE', name: 'Forest', description: null } });
-    await publish(adventureId, 0).expect(400);
+    const invalid = await publish(adventureId, 0).expect(400);
+    expect(invalid.body).toMatchObject({
+      code: 'INVALID_ADVENTURE_SNAPSHOT',
+      message: expect.arrayContaining([
+        expect.objectContaining({
+          path: ['scenes', expect.any(Number), 'description'],
+        }),
+      ]),
+    });
     expect(await prisma.adventureVersion.count({ where: { adventureId } })).toBe(0);
   });
 

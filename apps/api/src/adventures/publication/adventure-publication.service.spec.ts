@@ -1,5 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import { ResourceNotFoundError } from '@api/common/errors/resource-not-found.error.js';
+import { RevisionConflictError } from '@api/common/errors/revision-conflict.error.js';
+import { InvalidAdventureSnapshotError } from '@api/adventures/publication/invalid-adventure-snapshot.error.js';
+import { AdventureGraphError, GraphIntegrityError } from '@api/quest-runtime/errors/graph-integrity.error.js';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { adventurePublicationSelect, publicAdventureVersionSelect, type AdventurePublicationData } from '@api/adventures/adventure.projection.js';
@@ -101,27 +104,27 @@ describe('AdventurePublicationService', () => {
 
   it('rejects an absent or foreign adventure before loading its graph', async () => {
     tx.$queryRaw.mockResolvedValueOnce([]);
-    await expect(service.publishAdventure(ownerId, adventureId, draftRevision)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.publishAdventure(ownerId, adventureId, draftRevision)).rejects.toBeInstanceOf(ResourceNotFoundError);
     expect(tx.adventure.findUnique).not.toHaveBeenCalled();
     expect(tx.adventureVersion.create).not.toHaveBeenCalled();
   });
 
   it('rejects a stale revision before looking up or creating a version', async () => {
-    await expect(service.publishAdventure(ownerId, adventureId, draftRevision - 1)).rejects.toBeInstanceOf(ConflictException);
+    await expect(service.publishAdventure(ownerId, adventureId, draftRevision - 1)).rejects.toBeInstanceOf(RevisionConflictError);
     expect(tx.adventureVersion.findUnique).not.toHaveBeenCalled();
     expect(tx.adventureVersion.create).not.toHaveBeenCalled();
   });
 
   it.each([
-    { label: 'snapshot schema', patch: { title: '   ' } },
-    { label: 'graph without an END', patch: { scenes: [draft.scenes[0]], transitions: [] } },
-  ])('reports an invalid $label as BadRequest without creating a version', async ({ patch }) => {
+    { label: 'snapshot schema', patch: { title: '   ' }, errorType: InvalidAdventureSnapshotError },
+    { label: 'graph without an END', patch: { scenes: [draft.scenes[0]], transitions: [] }, errorType: AdventureGraphError },
+  ])('reports an invalid $label as a domain error without creating a version', async ({ patch, errorType }) => {
     tx.adventure.findUnique.mockResolvedValueOnce({ ...draft, ...patch });
-    await expect(service.publishAdventure(ownerId, adventureId, draftRevision)).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.publishAdventure(ownerId, adventureId, draftRevision)).rejects.toBeInstanceOf(errorType);
     expect(tx.adventureVersion.create).not.toHaveBeenCalled();
   });
 
-  it('translates a graph integrity violation to BadRequest and preserves the message', async () => {
+  it('propagates a graph integrity violation without creating a version', async () => {
     const missingSceneId = randomUUID();
     tx.adventure.findUnique.mockResolvedValueOnce({
       ...draft,
@@ -129,7 +132,7 @@ describe('AdventurePublicationService', () => {
     });
 
     const publication = service.publishAdventure(ownerId, adventureId, draftRevision);
-    await expect(publication).rejects.toThrow(BadRequestException);
+    await expect(publication).rejects.toThrow(GraphIntegrityError);
     await expect(publication).rejects.toThrow(`Target scene not found: ${missingSceneId}`);
     expect(tx.adventureVersion.create).not.toHaveBeenCalled();
   });

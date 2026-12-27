@@ -153,7 +153,8 @@ describe('Playthroughs (e2e)', () => {
       availableTransitions: [],
     });
 
-    await advance(id, last.id, 2).expect(409);
+    const rejected = await advance(id, last.id, 2).expect(409);
+    expect(rejected.body).toMatchObject({ code: 'PLAYTHROUGH_COMPLETED' });
     await read(id)
       .expect(200)
       .expect(completed.body as object);
@@ -162,7 +163,8 @@ describe('Playthroughs (e2e)', () => {
   it('returns 400 for a transition from a different scene without changing the state', async () => {
     const id = await startPlaythrough();
     const before = await read(id).expect(200);
-    await advance(id, last.id, 0).expect(400);
+    const rejected = await advance(id, last.id, 0).expect(400);
+    expect(rejected.body).toMatchObject({ code: 'INVALID_TRANSITION', message: 'Transition is not available' });
     await read(id)
       .expect(200)
       .expect(before.body as object);
@@ -171,7 +173,8 @@ describe('Playthroughs (e2e)', () => {
   it('rejects a stale revision even when the requested transition is currently available', async () => {
     const id = await startPlaythrough();
     const saved = await advance(id, first.id, 0).expect(200);
-    await advance(id, last.id, 0).expect(409);
+    const rejected = await advance(id, last.id, 0).expect(409);
+    expect(rejected.body).toMatchObject({ code: 'REVISION_CONFLICT', message: 'Playthrough revision conflict' });
     await read(id)
       .expect(200)
       .expect(saved.body as object);
@@ -186,7 +189,8 @@ describe('Playthroughs (e2e)', () => {
   });
 
   it('returns 404 for an unknown published version and creates no playthrough', async () => {
-    await create(player, randomUUID()).expect(404);
+    const missing = await create(player, randomUUID()).expect(404);
+    expect(missing.body).toMatchObject({ code: 'RESOURCE_NOT_FOUND' });
     expect(await prisma.playthrough.count({ where: { userId: player.id } })).toBe(0);
   });
 

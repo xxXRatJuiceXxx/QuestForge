@@ -1,20 +1,13 @@
-export class AdventureStateError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'AdventureStateError';
-  }
+import { DomainError } from '@api/common/errors/domain.error.js';
+
+export class AdventureStateError extends DomainError {
+  readonly code = 'ADVENTURE_STATE_INVALID';
 }
 
-export class PlaythroughCompletedError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'PlaythroughCompletedError';
-  }
+export class PlaythroughCompletedError extends DomainError {
+  readonly code = 'PLAYTHROUGH_COMPLETED';
 }
 
-export class InvalidTransitionError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'InvalidTransitionError';
-  }
+export class InvalidTransitionError extends DomainError {
+  readonly code = 'INVALID_TRANSITION';
 }

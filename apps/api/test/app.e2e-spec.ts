@@ -75,10 +75,11 @@ describe('AppController (e2e)', () => {
   });
   it('GET /users/:id returns 404 for an unknown valid UUID', async () => {
     const accessToken = await loginFor();
-    await request(app!.getHttpServer())
+    const missing = await request(app!.getHttpServer())
       .get('/users/' + randomUUID())
       .auth(accessToken, { type: 'bearer' })
       .expect(404);
+    expect(missing.body).toMatchObject({ code: 'RESOURCE_NOT_FOUND', message: 'Пользователь не найден' });
   });
   it('GET /users/:id returns 400 for a malformed UUID', async () => {
     const accessToken = await loginFor();
