@@ -46,6 +46,10 @@ export const appRouteTree = {
             path: `:adventureId/edit`,
             element: ({ user }: AppRoutesOptions): ReactElement | null => user && <EditAdventurePage userId={user.id} />,
           },
+          editor: {
+            path: ':adventureId/editor',
+            element: ({ user }: AppRoutesOptions): ReactElement | null => user && <></>,
+          },
         },
       },
     },
