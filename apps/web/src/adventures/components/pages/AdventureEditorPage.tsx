@@ -19,7 +19,7 @@ function AdventureEditorPageElement({ userId, params }: AdventureEditorPageProps
   if (isPending) return <QueryStatus />;
   if (isError && !data) return <QueryStatus error="Не удалось загрузить черновик" retry={() => void refetch()} />;
   return (
-    <section style={{ height: '80vh' }}>
+    <section className="adventure-editor-page">
       <AdventureEditor key={adventureId} adventureDraft={data} />
     </section>
   );

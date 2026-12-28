@@ -1,0 +1,27 @@
+.adventure-editor {
+  width: 100%;
+  height: 100%;
+  background: var(--ink);
+}
+
+.adventure-editor .react-flow__controls {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px #00000030;
+}
+
+.adventure-editor .react-flow__controls-button {
+  width: 36px;
+  height: 36px;
+
+  background: var(--panel);
+  color: var(--text);
+  fill: currentColor;
+  border-bottom: 1px solid var(--line);
+}
+
+.adventure-editor .react-flow__controls-button:hover {
+  background: var(--line);
+  color: var(--gold);
+}
