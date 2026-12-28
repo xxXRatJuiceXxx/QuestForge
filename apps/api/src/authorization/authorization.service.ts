@@ -1,4 +1,5 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { ResourceConflictError } from '@api/common/errors/resource-conflict.error.js';
 import { UsersService } from '@api/users/users.service.js';
 import { SignInUserDto, SignUpUserDto } from '@api/users/schemas/userSchema.js';
 import { PasswordHasher, TokenService } from '@nestjs/authentication';
@@ -22,7 +23,7 @@ export class AuthorizationService {
         passwordHash,
       })
       .catch((error: unknown) => {
-        if (isEmailUniqueConflict(error)) throw new ConflictException('Email уже используется');
+        if (isEmailUniqueConflict(error)) throw new ResourceConflictError('Email уже используется', { cause: error });
         throw error;
       });
   }

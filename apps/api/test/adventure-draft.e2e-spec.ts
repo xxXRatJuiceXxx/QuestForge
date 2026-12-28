@@ -143,7 +143,8 @@ describe('Adventure drafts (e2e)', () => {
   it('rejects a stale revision even when the submitted graph matches the stored graph', async () => {
     const draft = linearDraft();
     await putDraft(draft).expect(200);
-    await putDraft(draft).expect(409);
+    const conflict = await putDraft(draft).expect(409);
+    expect(conflict.body).toEqual({ statusCode: 409, code: 'REVISION_CONFLICT', error: 'Conflict', message: 'Draft revision conflict' });
     const stored = await getDraft().expect(200);
     expect(sortedDraft(stored.body as AdventureDraft)).toEqual(sortedDraft({ ...draft, draftRevision: 1 }));
   });
@@ -203,7 +204,8 @@ describe('Adventure drafts (e2e)', () => {
       .auth(owner.accessToken, { type: 'bearer' })
       .send({ ...draft, draftRevision: -1 })
       .expect(400);
-    await putDraft({ draftRevision: 1, scenes: [draft.scenes[0]], transitions: draft.transitions }).expect(400);
+    const invalid = await putDraft({ draftRevision: 1, scenes: [draft.scenes[0]], transitions: draft.transitions }).expect(400);
+    expect(invalid.body).toMatchObject({ code: 'GRAPH_INTEGRITY_VIOLATION' });
     const stored = await getDraft().expect(200);
     expect(sortedDraft(stored.body as AdventureDraft)).toEqual(sortedDraft({ ...draft, draftRevision: 1 }));
   });

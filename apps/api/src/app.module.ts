@@ -8,6 +8,8 @@ import { AuthenticationModule } from '@nestjs/authentication';
 import { SessionsModule } from '@api/sessions/sessions.module.js';
 import { AdventuresModule } from '@api/adventures/adventures.module.js';
 import { PlaythroughsModule } from '@api/playthroughs/playthroughs.module.js';
+import { APP_FILTER } from '@nestjs/core';
+import { DomainExceptionFilter } from '@api/common/filters/domain-exception.filter.js';
 
 @Module({
   imports: [
@@ -35,6 +37,12 @@ import { PlaythroughsModule } from '@api/playthroughs/playthroughs.module.js';
       isGlobal: true,
       envFilePath: resolve(import.meta.dirname, '../../../.env'),
     }),
+  ],
+  providers: [
+    {
+      provide: APP_FILTER,
+      useClass: DomainExceptionFilter,
+    },
   ],
   controllers: [AppController],
 })

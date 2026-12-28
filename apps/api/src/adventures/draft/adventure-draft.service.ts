@@ -1,11 +1,13 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { ResourceNotFoundError } from '@api/common/errors/resource-not-found.error.js';
+import { RevisionConflictError } from '@api/common/errors/revision-conflict.error.js';
+import { GraphIntegrityError } from '@api/quest-runtime/errors/graph-integrity.error.js';
 import type { AdventureDraft } from '@api/adventures/schemas/adventure-draft.schema.js';
 import { PrismaService } from '@api/database/prisma.service.js';
 import { adventureDraftSelect } from '@api/adventures/adventure.projection.js';
 import { Prisma } from '@api/generated/prisma/client.js';
 import { calculateSceneDiff, calculateTransitionDiff, hasChanges } from '@api/adventures/draft/adventure-draft.diff.js';
 import { validateGraphIntegrity } from '@api/quest-runtime/validators/graph-integrity.validator.js';
-import { GraphIntegrityError } from '@api/quest-runtime/errors/graph-integrity.error.js';
 
 @Injectable()
 export class AdventureDraftService {
@@ -17,7 +19,7 @@ export class AdventureDraftService {
       select: adventureDraftSelect,
     });
 
-    if (!draft) throw new NotFoundException('Adventure not found');
+    if (!draft) throw new ResourceNotFoundError('Adventure not found');
 
     return draft;
   }
@@ -27,7 +29,7 @@ export class AdventureDraftService {
       .$transaction(async (tx) => {
         const existingDraft = await this.findAdventureById(userId, adventureId, tx);
         if (existingDraft.draftRevision !== draft.draftRevision) {
-          throw new ConflictException('Draft revision conflict');
+          throw new RevisionConflictError('Draft revision conflict');
         }
         validateGraphIntegrity(draft.scenes, draft.transitions);
 
@@ -36,7 +38,7 @@ export class AdventureDraftService {
         if (!hasChanges(sceneDiff) && !hasChanges(transitionDiff)) {
           // Prisma can load relations in separate queries. Recheck the revision before returning the graph.
           const currentRevision = await this.findDraftRevision(tx, userId, adventureId);
-          if (currentRevision !== draft.draftRevision) throw new ConflictException('Draft revision conflict');
+          if (currentRevision !== draft.draftRevision) throw new RevisionConflictError('Draft revision conflict');
           return existingDraft;
         }
 
@@ -58,9 +60,8 @@ export class AdventureDraftService {
         return this.findAdventureById(userId, adventureId, tx);
       })
       .catch((error: unknown) => {
-        if (error instanceof GraphIntegrityError) throw new BadRequestException(error.message);
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-          throw new BadRequestException('Scene or transition ID is already in use');
+          throw new GraphIntegrityError('Scene or transition ID is already in use', { cause: error });
         }
         throw error;
       });
@@ -71,7 +72,7 @@ export class AdventureDraftService {
       where: { id: adventureId, ownerId: userId },
       select: { draftRevision: true },
     });
-    if (!draft) throw new NotFoundException('Adventure not found');
+    if (!draft) throw new ResourceNotFoundError('Adventure not found');
     return draft.draftRevision;
   }
 
@@ -82,7 +83,7 @@ export class AdventureDraftService {
     });
     if (count === 0) {
       await this.findDraftRevision(tx, userId, adventureId);
-      throw new ConflictException('Draft revision conflict');
+      throw new RevisionConflictError('Draft revision conflict');
     }
   }
 

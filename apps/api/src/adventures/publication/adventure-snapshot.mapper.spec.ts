@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ZodError } from 'zod';
 import type { AdventurePublicationData } from '@api/adventures/adventure.projection.js';
 import { convertToAdventureSnapshot } from '@api/adventures/publication/adventure-snapshot.mapper.js';
+import { InvalidAdventureSnapshotError } from '@api/adventures/publication/invalid-adventure-snapshot.error.js';
 
 const startId = 'ab000000-0000-4000-8000-000000000001';
 const endId = 'ab000000-0000-4000-8000-000000000002';
@@ -36,11 +36,16 @@ describe('convertToAdventureSnapshot', () => {
 
   it.each([null, '   '])('rejects a regular scene with description %j', (description) => {
     const scenes: AdventurePublicationData['scenes'] = [...draft.scenes, { ...draft.scenes[0], sceneType: 'SCENE', description }];
-    expect(() => convertToAdventureSnapshot({ ...draft, scenes })).toThrow(ZodError);
+    expect(() => convertToAdventureSnapshot({ ...draft, scenes })).toThrow(InvalidAdventureSnapshotError);
   });
 
   it('rejects an invalid transition UUID', () => {
     const transitions = [{ ...draft.transitions[0], targetSceneId: 'not-a-uuid' }];
-    expect(() => convertToAdventureSnapshot({ ...draft, transitions })).toThrow(ZodError);
+    expect(() => convertToAdventureSnapshot({ ...draft, transitions })).toThrow(
+      expect.objectContaining({
+        name: 'InvalidAdventureSnapshotError',
+        issues: [expect.objectContaining({ path: ['transitions', 0, 'targetSceneId'] })],
+      }),
+    );
   });
 });

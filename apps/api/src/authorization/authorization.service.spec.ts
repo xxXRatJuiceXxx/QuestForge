@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { Test } from '@nestjs/testing';
-import { ConflictException } from '@nestjs/common';
+import { ResourceConflictError } from '@api/common/errors/resource-conflict.error.js';
 import { PasswordHasher, TokenService } from '@nestjs/authentication';
 import { Prisma } from '@api/generated/prisma/client.js';
 import { AuthorizationService } from '@api/authorization/authorization.service.js';
@@ -22,7 +22,7 @@ describe('AuthorizationService error handling', () => {
     return { module, service: module.get(AuthorizationService), createRegisteredUser };
   }
 
-  it('translates an email unique conflict to 409', async () => {
+  it('reports a duplicate email as a resource conflict', async () => {
     const error = new Prisma.PrismaClientKnownRequestError('Duplicate email', {
       code: 'P2002',
       clientVersion: Prisma.prismaVersion.client,
@@ -30,7 +30,7 @@ describe('AuthorizationService error handling', () => {
     });
     const { module, service } = await serviceRejectingWith(error);
     try {
-      await expect(service.signUp(input)).rejects.toBeInstanceOf(ConflictException);
+      await expect(service.signUp(input)).rejects.toBeInstanceOf(ResourceConflictError);
     } finally {
       await module.close();
     }
