@@ -79,3 +79,19 @@
 .scene-node .react-flow__handle:hover {
   box-shadow: 0 0 10px var(--scene-accent);
 }
+
+.scene-node .react-flow__handle.connectingfrom {
+  background: var(--gold);
+  box-shadow: 0 0 12px var(--gold);
+}
+
+.scene-node .react-flow__handle.connectingto.valid {
+  background: #85c9a5;
+  box-shadow: 0 0 12px #85c9a5;
+}
+
+.scene-node .react-flow__handle.connectingto:not(.valid) {
+  background: var(--red);
+  box-shadow: 0 0 12px var(--red);
+  cursor: not-allowed;
+}

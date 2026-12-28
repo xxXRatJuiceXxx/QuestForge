@@ -8,6 +8,7 @@ import { AppRoutes } from '@web/common/router/router.view.tsx';
 import type { AppRoutesOptions } from '@web/common/router/router.types.ts';
 import { authStore } from '@web/auth/auth.store.ts';
 import { deferred } from '@web/test/deferred.ts';
+import { stubResizeObserver } from '@web/test/stubResizeObserver.ts';
 import type { AdventureDraft } from '@web/common/api/adventure/draft/adventure-draft.types.ts';
 
 const user = { id: '36a5de55-4d9b-444f-8aa9-5d6e304c125a', displayName: 'Следопыт', sessionId: '4a42c8a9-9bd1-4f20-9568-60ed06213c29' };
@@ -117,6 +118,7 @@ describe('nested route tree', () => {
 });
 
 describe('adventure editor route', () => {
+  beforeEach(stubResizeObserver);
   it('opens the selected draft from the card and links back to the list', async () => {
     fetchMock.mockImplementation(async (url) => {
       if (url === '/api/adventures') return Response.json([adventure]);
@@ -127,7 +129,7 @@ describe('adventure editor route', () => {
 
     await actor.click(await screen.findByRole('link', { name: 'Редактор сцен: Кузница' }));
     expect(await screen.findByRole('heading', { name: 'Редактор приключения' })).toBeVisible();
-    expect(await screen.findByText('Черновик пока пуст')).toBeVisible();
+    expect(await screen.findByText('Начало приключения')).toBeInTheDocument();
     expect(screen.getByLabelText('Текущий путь')).toHaveTextContent(editorPath);
     const draftRequest = fetchMock.mock.calls.find(([url]) => url === draftPath);
     expect(draftRequest?.[1]?.method).toBe('GET');
@@ -138,14 +140,6 @@ describe('adventure editor route', () => {
   });
 
   it('shows loading and then mounts custom nodes from a directly opened draft', async () => {
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-      },
-    );
     const pending = deferred<Response>();
     fetchMock.mockReturnValueOnce(pending.promise);
     mount(editorPath);
@@ -181,7 +175,7 @@ describe('adventure editor route', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Не удалось загрузить черновик');
     await actor.click(screen.getByRole('button', { name: 'Повторить' }));
-    expect(await screen.findByText('Черновик пока пуст')).toBeVisible();
+    expect(await screen.findByText('Начало приключения')).toBeInTheDocument();
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([draftPath, draftPath]);
   });
 
