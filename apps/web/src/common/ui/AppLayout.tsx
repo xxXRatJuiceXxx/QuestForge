@@ -1,4 +1,4 @@
-import { NavLink, Outlet, Link } from 'react-router';
+import { NavLink, Outlet, Link, useMatch } from 'react-router';
 import { BookOpen, LogOut, UserRound } from 'lucide-react';
 import { appRouteTree } from '@web/common/router/router.config.tsx';
 import { Brand } from '@web/common/ui/Brand.tsx';
@@ -6,8 +6,9 @@ import { Button } from '@web/common/ui/Button.tsx';
 
 export function AppLayout({ onSignOut }: { onSignOut: VoidFunction }) {
   const { myProfile, adventures } = appRouteTree.authenticated.children;
+  const inEditor = useMatch(`${adventures.path}/${adventures.children.editor.path}`) !== null;
   return (
-    <>
+    <div className={inEditor ? 'editor-layout' : undefined}>
       <header className="topbar">
         <div className="wrap">
           <Link to={myProfile.path}>
@@ -29,9 +30,9 @@ export function AppLayout({ onSignOut }: { onSignOut: VoidFunction }) {
           </Button>
         </div>
       </header>
-      <main className="wrap content">
+      <main className={inEditor ? 'editor-layout__main' : 'wrap content'}>
         <Outlet />
       </main>
-    </>
+    </div>
   );
 }

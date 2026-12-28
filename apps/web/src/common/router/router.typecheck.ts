@@ -9,7 +9,9 @@ import type { AdventureForm } from '@web/adventures/components/forms/AdventureFo
 
 // Compiled by tsc during build; not executed as a browser test.
 export function checkNavigationTypes(navigate: AppNavigate) {
-  expectTypeOf<AppPath>().toEqualTypeOf<'/signIn' | '/signUp' | '/myProfile' | '/adventures' | '/adventures/create' | '/adventures/:adventureId/edit'>();
+  expectTypeOf<AppPath>().toEqualTypeOf<
+    '/signIn' | '/signUp' | '/myProfile' | '/adventures' | '/adventures/create' | '/adventures/:adventureId/edit' | '/adventures/:adventureId/editor'
+  >();
   expectTypeOf<ComponentProps<typeof AdventuresPage>>().toEqualTypeOf<{ user: User }>();
   expectTypeOf<ComponentProps<typeof AdventureForm>>().toEqualTypeOf<{ userId: string; adventure?: Adventure }>();
   expectTypeOf<ComponentProps<typeof EditAdventurePage>>().toEqualTypeOf<{ userId: string }>();

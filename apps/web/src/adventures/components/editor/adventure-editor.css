@@ -1,0 +1,44 @@
+.adventure-editor {
+  width: 100%;
+  height: 100%;
+  background: var(--ink);
+}
+
+.adventure-editor .react-flow {
+  --xy-background-color: var(--ink);
+  --xy-edge-stroke: #b6a281;
+  --xy-edge-stroke-selected: var(--gold);
+  --xy-edge-stroke-width: 2;
+}
+
+.adventure-editor .react-flow__controls {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px #00000030;
+}
+
+.adventure-editor .react-flow__controls-button {
+  width: 36px;
+  height: 36px;
+
+  background: var(--panel);
+  color: var(--text);
+  fill: currentColor;
+  border-bottom: 1px solid var(--line);
+}
+
+.adventure-editor .react-flow__controls-button:hover {
+  background: var(--line);
+  color: var(--gold);
+}
+
+.adventure-editor__empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  padding: 16px;
+  color: var(--muted);
+  text-align: center;
+}

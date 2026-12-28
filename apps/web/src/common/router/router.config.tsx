@@ -8,6 +8,7 @@ import { AdventuresPage } from '@web/adventures/components/pages/AdventuresPage.
 import { AdventureForm } from '@web/adventures/components/forms/AdventureForm.tsx';
 import type { AppRouteTree, AppRoutesOptions } from '@web/common/router/router.types.ts';
 import { EditAdventurePage } from '@web/adventures/components/pages/EditAdventurePage.tsx';
+import { AdventureEditorPage } from '@web/adventures/components/pages/AdventureEditorPage.tsx';
 
 export const appRouteTree = {
   guest: {
@@ -45,6 +46,10 @@ export const appRouteTree = {
           edit: {
             path: `:adventureId/edit`,
             element: ({ user }: AppRoutesOptions): ReactElement | null => user && <EditAdventurePage userId={user.id} />,
+          },
+          editor: {
+            path: ':adventureId/editor',
+            element: ({ user }: AppRoutesOptions): ReactElement | null => user && <AdventureEditorPage userId={user.id} />,
           },
         },
       },

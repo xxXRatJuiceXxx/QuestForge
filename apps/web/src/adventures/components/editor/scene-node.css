@@ -1,0 +1,81 @@
+.scene-node {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  width: 280px;
+  padding: 20px;
+
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+
+  box-shadow: 0 8px 24px #00000030;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.scene-node[data-scene-type='START'] {
+  --scene-accent: #85c9a5;
+}
+
+.scene-node[data-scene-type='SCENE'] {
+  --scene-accent: var(--gold);
+}
+
+.scene-node[data-scene-type='END'] {
+  --scene-accent: #c4a0ed;
+}
+
+.scene-node__title {
+  margin: 0;
+
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.15;
+
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.scene-node__description {
+  margin: 0;
+
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.scene-node:hover {
+  border-color: var(--scene-accent);
+}
+
+.scene-node[data-selected='true'] {
+  border-color: var(--gold);
+
+  box-shadow:
+    0 0 0 3px #efc48422,
+    0 8px 28px #00000050;
+}
+
+.scene-node .react-flow__handle {
+  width: 12px;
+  height: 12px;
+
+  background: var(--scene-accent);
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+}
+
+.scene-node .react-flow__handle:hover {
+  box-shadow: 0 0 10px var(--scene-accent);
+}
