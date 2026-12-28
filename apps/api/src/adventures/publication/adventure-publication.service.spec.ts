@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { z } from 'zod';
 import { ResourceNotFoundError } from '@api/common/errors/resource-not-found.error.js';
 import { RevisionConflictError } from '@api/common/errors/revision-conflict.error.js';
 import { InvalidAdventureSnapshotError } from '@api/adventures/publication/invalid-adventure-snapshot.error.js';
@@ -134,6 +135,15 @@ describe('AdventurePublicationService', () => {
     const publication = service.publishAdventure(ownerId, adventureId, draftRevision);
     await expect(publication).rejects.toThrow(GraphIntegrityError);
     await expect(publication).rejects.toThrow(`Target scene not found: ${missingSceneId}`);
+    expect(tx.adventureVersion.create).not.toHaveBeenCalled();
+  });
+
+  it('propagates a Zod error from another step of the transaction without wrapping it', async () => {
+    const validation = z.object({ version: z.number() }).safeParse({ version: 'invalid' });
+    if (validation.success) throw new Error('Expected fixture validation to fail');
+    tx.adventureVersion.aggregate.mockRejectedValueOnce(validation.error);
+
+    await expect(service.publishAdventure(ownerId, adventureId, draftRevision)).rejects.toBe(validation.error);
     expect(tx.adventureVersion.create).not.toHaveBeenCalled();
   });
 

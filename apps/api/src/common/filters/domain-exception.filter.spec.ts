@@ -65,11 +65,15 @@ describe('DomainExceptionFilter', () => {
   it.each([
     { exception: new AdventureStateError('Private scene context'), code: 'ADVENTURE_STATE_INVALID' },
     { exception: new UnknownDomainError('Private details about an unhandled exception'), code: 'UNKNOWN_DOMAIN_ERROR' },
-  ])('logs $code internally and omits the original details from the 500 response', async ({ exception, code }) => {
+  ])('logs $code internally and returns a generic code and message to the client', async ({ exception }) => {
     const logError = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
     const { reply, response } = await replyFor(exception);
 
-    expect(reply).toHaveBeenCalledExactlyOnceWith(response, { statusCode: 500, code, error: 'Internal Server Error', message: 'Internal server error' }, 500);
+    expect(reply).toHaveBeenCalledExactlyOnceWith(
+      response,
+      { statusCode: 500, code: 'INTERNAL_SERVER_ERROR', error: 'Internal Server Error', message: 'Internal server error' },
+      500,
+    );
     expect(logError).toHaveBeenCalledExactlyOnceWith(exception);
   });
 });

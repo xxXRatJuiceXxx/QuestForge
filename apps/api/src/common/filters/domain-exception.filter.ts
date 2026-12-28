@@ -18,7 +18,8 @@ export class DomainExceptionFilter implements ExceptionFilter<DomainError> {
   catch(exception: DomainError, host: ArgumentsHost): void {
     const { httpAdapter } = this.adapterHost;
     const { statusCode, error, message } = this.resolveError(exception);
-    httpAdapter.reply(host.switchToHttp().getResponse(), { statusCode, code: exception.code, error, message }, statusCode);
+    const code = statusCode === HttpStatus.INTERNAL_SERVER_ERROR ? 'INTERNAL_SERVER_ERROR' : exception.code;
+    httpAdapter.reply(host.switchToHttp().getResponse(), { statusCode, code, error, message }, statusCode);
   }
 
   private resolveError(exception: DomainError) {
