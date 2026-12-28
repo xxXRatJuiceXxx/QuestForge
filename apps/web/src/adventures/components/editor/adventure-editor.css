@@ -4,6 +4,13 @@
   background: var(--ink);
 }
 
+.adventure-editor .react-flow {
+  --xy-background-color: var(--ink);
+  --xy-edge-stroke: #b6a281;
+  --xy-edge-stroke-selected: var(--gold);
+  --xy-edge-stroke-width: 2;
+}
+
 .adventure-editor .react-flow__controls {
   overflow: hidden;
   border: 1px solid var(--line);
@@ -24,4 +31,14 @@
 .adventure-editor .react-flow__controls-button:hover {
   background: var(--line);
   color: var(--gold);
+}
+
+.adventure-editor__empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  padding: 16px;
+  color: var(--muted);
+  text-align: center;
 }

@@ -301,3 +301,11 @@ time {
     font-size: 1.65rem;
   }
 }
+
+.story-editor-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 12px;
+}

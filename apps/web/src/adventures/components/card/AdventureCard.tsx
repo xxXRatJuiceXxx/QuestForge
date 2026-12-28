@@ -1,5 +1,7 @@
+import { generatePath, Link } from 'react-router';
+import { appRouteTree } from '@web/common/router/router.config.tsx';
 import { Button } from '@web/common/ui/Button.tsx';
-import { CalendarDays, Pencil, Trash2 } from 'lucide-react';
+import { CalendarDays, Pencil, Trash2, Workflow } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
 import { useQueryClient } from '@tanstack/react-query';
 import { deleteAdventure } from '@web/common/api/adventure/adventure.api.ts';
@@ -13,6 +15,8 @@ interface AdventureCardProps extends Adventure {
 
 export function AdventureCardElement({ title, createdAt, description, cover, userId, id, navigate }: AdventureCardProps & WithNavigateProps) {
   const queryClient = useQueryClient();
+  const { adventures } = appRouteTree.authenticated.children;
+  const editorPath = generatePath(`${adventures.path}/${adventures.children.editor.path}`, { adventureId: id });
   const { mutate, isPending, isError } = useMutation({
     mutationFn: deleteAdventure,
     onSuccess: async () => {
@@ -40,6 +44,10 @@ export function AdventureCardElement({ title, createdAt, description, cover, use
         </time>
         <h2>{title}</h2>
         <p>{description}</p>
+        <Link className="story-editor-link" to={editorPath} aria-label={'Редактор сцен: ' + title}>
+          <Workflow size={16} aria-hidden="true" />
+          Редактор сцен
+        </Link>
       </div>
       {isError && <p role="alert">Не удалось удалить приключение</p>}
       <div className="story-actions">

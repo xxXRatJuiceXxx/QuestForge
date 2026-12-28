@@ -28,9 +28,6 @@ const ComponentPreviews = () => {
           />
         </div>
       </ComponentPreview>
-      <ComponentPreview path="/AdventureEditor">
-        <AdventureEditor adventureDraft={adventureDraftMock}/>
-      </ComponentPreview>
     </Previews>
   );
 };
