@@ -1,0 +1,48 @@
+.transition-edge__label {
+  position: absolute;
+  pointer-events: all;
+
+  min-width: 120px;
+  max-width: 220px;
+
+  padding: 6px 12px;
+
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+
+  box-shadow: 0 4px 12px #00000030;
+
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.transition-edge__label:hover {
+  border-color: var(--gold);
+}
+
+.transition-edge__label[data-selected='true'] {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px #efc48420;
+}
+
+.transition-edge__label:focus-within {
+  min-width: 200px;
+  border-color: var(--gold);
+}
+
+.transition-edge__label .editable-text__field {
+  padding: 4px 8px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.transition-edge__label .editable-text[data-placeholder='true'] {
+  font-size: 12px;
+}
