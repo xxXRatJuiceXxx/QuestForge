@@ -52,6 +52,7 @@ describe('adventure editor transition mapper', () => {
   it('maps source to source and target to target in both directions', () => {
     const edge = {
       id: transition.id,
+      type: 'transition',
       source: transition.sourceSceneId,
       target: transition.targetSceneId,
       data: { description: transition.description },

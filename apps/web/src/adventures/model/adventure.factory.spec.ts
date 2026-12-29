@@ -26,7 +26,7 @@ describe('adventure editor factories', () => {
   it('creates an edge pointing from source to target with a distinct ID and null description', () => {
     const connection = { source: 'start', target: 'scene', sourceHandle: null, targetHandle: null };
     const edge = createAdventureEdge(connection);
-    expect(edge).toEqual({ id: expect.any(String), source: 'start', target: 'scene', data: { description: null } });
+    expect(edge).toEqual({ id: expect.any(String), type: 'transition', source: 'start', target: 'scene', data: { description: null } });
     expect(createAdventureEdge(connection).id).not.toBe(edge.id);
   });
 

@@ -25,8 +25,10 @@ import { createAdventureEdge, createAdventureNode, createInitialAdventureNodes }
 import { EditorSidebar } from '@web/adventures/components/editor/EditorSidebar.tsx';
 import { SCENE_DRAG_MIME_TYPE, SCENE_VERTICAL_STEP } from '@web/adventures/model/adventure-editor.constants.ts';
 import { isValidAdventureConnection } from '@web/adventures/model/adventure-connection.validator.ts';
+import { TransitionEdge } from '@web/adventures/components/editor/TransitionEdge.tsx';
 
 const nodeTypes = { scene: SceneNode };
+const edgeTypes = { transition: TransitionEdge };
 const defaultEdgeOptions = { markerEnd: { type: MarkerType.ArrowClosed } };
 const deleteKeys = ['Delete', 'Backspace'];
 
@@ -94,6 +96,7 @@ function AdventureEditorCanvas({ adventureDraft }: AdventureEditorProps) {
       <div className="adventure-editor__canvas">
         <ReactFlow<AdventureNode, AdventureEdge>
           nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
           nodes={nodes}
           edges={edges}
           onNodesChange={onNodesChange}

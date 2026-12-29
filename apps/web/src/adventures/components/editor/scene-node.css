@@ -47,10 +47,13 @@
   font-size: 14px;
   line-height: 1.5;
   color: var(--muted);
+}
 
+.scene-node__description .editable-text {
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
+
   overflow: hidden;
   overflow-wrap: anywhere;
 }
@@ -94,4 +97,12 @@
   background: var(--red);
   box-shadow: 0 0 12px var(--red);
   cursor: not-allowed;
+}
+
+.scene-node__header {
+  cursor: grab;
+}
+
+.scene-node__header:active {
+  cursor: grabbing;
 }

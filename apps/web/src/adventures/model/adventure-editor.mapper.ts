@@ -18,6 +18,7 @@ export function sceneToNode(scene: DraftScene): AdventureNode {
 export function transitionToEdge(transition: DraftTransition): AdventureEdge {
   return {
     id: transition.id,
+    type: 'transition',
     source: transition.sourceSceneId,
     target: transition.targetSceneId,
     data: {
