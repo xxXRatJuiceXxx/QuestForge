@@ -1,8 +1,7 @@
 import type { AdventureNode, AdventureEdge, AdventureEdgeData, AdventureNodeData } from '@web/adventures/model/adventure-editor.types.ts';
+import type { EdgeChange, EdgeChangeset, NodeChange, NodeChangeset, XYPosition } from '@xyflow/react';
 
-import type { XYPosition } from '@xyflow/react';
-
-interface NodePositionChange {
+export interface NodePositionChange {
   nodeId: string;
   previousPosition: XYPosition;
   nextPosition: XYPosition;
@@ -18,7 +17,7 @@ export interface IndexedElement<T> {
   element: T;
 }
 
-interface DeleteElementsCommand {
+export interface DeleteElementsCommand {
   type: 'DELETE_ELEMENTS';
   nodes: IndexedElement<AdventureNode>[];
   edges: IndexedElement<AdventureEdge>[];
@@ -51,8 +50,8 @@ interface UpdateEdgeCommand {
 export type AdventureCommand = AddNodeCommand | MoveNodesCommand | DeleteElementsCommand | UpdateNodeCommand | AddEdgeCommand | UpdateEdgeCommand;
 
 export interface AdventureGraph {
-  readonly nodes: readonly AdventureNode[];
-  readonly edges: readonly AdventureEdge[];
+  readonly nodes: AdventureNode[];
+  readonly edges: AdventureEdge[];
 }
 
 export interface AdventureHistoryState extends AdventureGraph {
@@ -60,4 +59,16 @@ export interface AdventureHistoryState extends AdventureGraph {
   future: AdventureCommand[];
 }
 
-export type AdventureHistoryAction = { type: 'EXECUTE'; command: AdventureCommand } | { type: 'UNDO' } | { type: 'REDO' } | { type: 'RESET'; graph: AdventureGraph };
+export type AdventureHistoryAction =
+  | { type: 'EXECUTE'; command: AdventureCommand }
+  | { type: 'UNDO' }
+  | { type: 'REDO' }
+  | { type: 'RESET'; graph: AdventureGraph }
+  | { type: 'DELETE_ELEMENTS'; nodes: readonly AdventureNode[]; edges: readonly AdventureEdge[] }
+  | { type: 'APPLY_NODE_CHANGES'; changes: NodeChangeset<AdventureNode>; recordMove?: boolean }
+  | { type: 'APPLY_EDGE_CHANGES'; changes: EdgeChangeset<AdventureEdge> }
+  | { type: 'RECORD_MOVE'; command: MoveNodesCommand };
+
+export type TransientNodeChange = Extract<NodeChange<AdventureNode>, { type: 'select' | 'dimensions' | 'position' }>;
+
+export type TransientEdgeChange = Extract<EdgeChange<AdventureEdge>, { type: 'select' }>;

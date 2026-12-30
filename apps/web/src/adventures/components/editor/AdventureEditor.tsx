@@ -1,17 +1,15 @@
 import type { AdventureDraft } from '@web/common/api/adventure/draft/adventure-draft.types.ts';
 import {
-  addEdge,
   Background,
   BackgroundVariant,
   type Connection,
+  ControlButton,
   Controls,
   type IsValidConnection,
   MarkerType,
   MiniMap,
   ReactFlow,
   ReactFlowProvider,
-  useEdgesState,
-  useNodesState,
   useReactFlow,
   type XYPosition,
 } from '@xyflow/react';
@@ -26,6 +24,11 @@ import { EditorSidebar } from '@web/adventures/components/editor/EditorSidebar.t
 import { SCENE_DRAG_MIME_TYPE, SCENE_VERTICAL_STEP } from '@web/adventures/model/adventure-editor.constants.ts';
 import { isValidAdventureConnection } from '@web/adventures/model/adventure-connection.validator.ts';
 import { TransitionEdge } from '@web/adventures/components/editor/TransitionEdge.tsx';
+import { useAdventureHistory } from '@web/adventures/model/history/useAdventureHistory.ts';
+import type { AdventureGraph } from '@web/adventures/model/history/adventure-history.types.ts';
+import { AdventureCommandContext } from '@web/adventures/model/history/useAdventureCommand.ts';
+import { useAdventureHistoryShortcuts } from '@web/adventures/model/history/useAdventureHistoryShortcuts.ts';
+import { Redo2, Undo2 } from 'lucide-react';
 
 const nodeTypes = { scene: SceneNode };
 const edgeTypes = { transition: TransitionEdge };
@@ -45,18 +48,25 @@ export function AdventureEditor(props: AdventureEditorProps) {
 }
 
 function AdventureEditorCanvas({ adventureDraft }: AdventureEditorProps) {
-  const adventureNodes = useMemo(() => createInitialAdventureNodes(adventureDraft.scenes), [adventureDraft.scenes]);
-  const adventureEdges = useMemo(() => adventureDraft.transitions.map(transitionToEdge), [adventureDraft.transitions]);
-  const [edges, setEdges, onEdgesChange] = useEdgesState<AdventureEdge>(adventureEdges);
-  const [nodes, setNodes, onNodesChange] = useNodesState<AdventureNode>(adventureNodes);
+  const initialGraph = useMemo<AdventureGraph>(
+    () => ({ nodes: createInitialAdventureNodes(adventureDraft.scenes), edges: adventureDraft.transitions.map(transitionToEdge) }),
+    [adventureDraft.scenes, adventureDraft.transitions],
+  );
+  const { nodes, edges, execute, undo, redo, canUndo, canRedo, onNodesChange, onEdgesChange, onDelete, startMovingNodes, finishMovingNodes } =
+    useAdventureHistory(initialGraph);
+  const onKeyDown = useAdventureHistoryShortcuts({
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+  });
   const { getZoom, screenToFlowPosition, setCenter } = useReactFlow();
-
   const addScene = useCallback(
     (sceneType: DraggableSceneType, position: XYPosition) => {
-      const newNode = createAdventureNode(sceneType, position);
-      setNodes((previous) => [...previous, newNode]);
+      const node = createAdventureNode(sceneType, position);
+      execute({ type: 'ADD_NODE', node });
     },
-    [setNodes],
+    [execute],
   );
 
   const onAddScene = (sceneType: DraggableSceneType) => {
@@ -71,10 +81,10 @@ function AdventureEditorCanvas({ adventureDraft }: AdventureEditorProps) {
 
   const onConnect = useCallback(
     (connection: Connection) => {
-      const newEdge = createAdventureEdge(connection);
-      setEdges((previous) => (isValidAdventureConnection(connection, nodes, previous) ? addEdge(newEdge, previous) : previous));
+      if (!isValidAdventureConnection(connection, nodes, edges)) return;
+      execute({ type: 'ADD_EDGE', edge: createAdventureEdge(connection) });
     },
-    [nodes, setEdges],
+    [nodes, edges, execute],
   );
 
   const onDrop = (event: DragEvent<HTMLDivElement>) => {
@@ -91,29 +101,42 @@ function AdventureEditorCanvas({ adventureDraft }: AdventureEditorProps) {
   };
 
   return (
-    <div className="adventure-editor">
+    <div className="adventure-editor" tabIndex={0} onKeyDown={onKeyDown}>
       <EditorSidebar onAddScene={onAddScene} />
       <div className="adventure-editor__canvas">
-        <ReactFlow<AdventureNode, AdventureEdge>
-          nodeTypes={nodeTypes}
-          edgeTypes={edgeTypes}
-          nodes={nodes}
-          edges={edges}
-          onNodesChange={onNodesChange}
-          onEdgesChange={onEdgesChange}
-          onConnect={onConnect}
-          isValidConnection={isValidConnection}
-          deleteKeyCode={deleteKeys}
-          forceColorMode="dark"
-          defaultEdgeOptions={defaultEdgeOptions}
-          onDrop={onDrop}
-          onDragOver={onDragOver}
-          fitView
-        >
-          <Controls showInteractive={false} />
-          <Background color="var(--line)" variant={BackgroundVariant.Dots} gap={24} size={1.5} />
-          <MiniMap nodeColor="#777487" maskColor="#10111bb0" nodeStrokeWidth={3} />
-        </ReactFlow>
+        <AdventureCommandContext value={execute}>
+          <ReactFlow<AdventureNode, AdventureEdge>
+            nodeTypes={nodeTypes}
+            edgeTypes={edgeTypes}
+            nodes={nodes}
+            edges={edges}
+            onNodesChange={onNodesChange}
+            onEdgesChange={onEdgesChange}
+            onConnect={onConnect}
+            isValidConnection={isValidConnection}
+            forceColorMode="dark"
+            defaultEdgeOptions={defaultEdgeOptions}
+            onDrop={onDrop}
+            onDragOver={onDragOver}
+            onDelete={onDelete}
+            onNodeDragStart={(_, _node, draggedNodes) => startMovingNodes(draggedNodes)}
+            onNodeDragStop={(_, _node, draggedNodes) => finishMovingNodes(draggedNodes)}
+            deleteKeyCode={deleteKeys}
+            fitView
+          >
+            <Controls showInteractive={false}>
+              <ControlButton type="button" onClick={undo} disabled={!canUndo} title="Отменить (Ctrl+Z)" aria-label="Отменить действие">
+                <Undo2 size={16} />
+              </ControlButton>
+
+              <ControlButton type="button" onClick={redo} disabled={!canRedo} title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить действие">
+                <Redo2 size={16} />
+              </ControlButton>
+            </Controls>
+            <Background color="var(--line)" variant={BackgroundVariant.Dots} gap={24} size={1.5} />
+            <MiniMap nodeColor="#777487" maskColor="#10111bb0" nodeStrokeWidth={3} />
+          </ReactFlow>
+        </AdventureCommandContext>
       </div>
     </div>
   );

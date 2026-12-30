@@ -1,8 +1,9 @@
-import type { AdventureNode, AdventureEdge } from '@web/adventures/model/adventure-editor.types.ts';
-import { Handle, Position, useReactFlow, type NodeProps } from '@xyflow/react';
+import type { AdventureNode, AdventureNodeData } from '@web/adventures/model/adventure-editor.types.ts';
+import { Handle, Position, type NodeProps } from '@xyflow/react';
 import { BookOpen, Flag, Play, type LucideIcon } from 'lucide-react';
 import { EditableText } from '@web/adventures/components/editor/EditableText.tsx';
 import '@web/adventures/components/editor/scene-node.css';
+import { useAdventureCommand } from '@web/adventures/model/history/useAdventureCommand.ts';
 
 interface SceneConfig {
   label: string;
@@ -15,13 +16,20 @@ const sceneConfig = {
   END: { label: 'Финал', icon: Flag },
 } satisfies Record<AdventureNode['data']['sceneType'], SceneConfig>;
 
+type EditableSceneData = Partial<Pick<AdventureNodeData, 'name' | 'description'>>;
+
 export function SceneNode({ id, data, selected }: NodeProps<AdventureNode>) {
-  const { updateNodeData } = useReactFlow<AdventureNode, AdventureEdge>();
-
+  const execute = useAdventureCommand();
   const { label, icon: Icon } = sceneConfig[data.sceneType];
-  const onChangeName = (name: string) => updateNodeData(id, { name });
-  const onChangeDescription = (description: string) => updateNodeData(id, { description: description || null });
 
+  const updateScene = (changes: EditableSceneData) => {
+    const nextData = { ...data, ...changes };
+    if (data.name === nextData.name && data.description === nextData.description) return;
+    execute({ type: 'UPDATE_NODE', nodeId: id, previousData: data, nextData });
+  };
+
+  const onChangeName = (name: string) => updateScene({ name });
+  const onChangeDescription = (description: string) => updateScene({ description: description || null });
   return (
     <div className="scene-node" data-scene-type={data.sceneType} data-selected={selected}>
       {data.sceneType !== 'START' && <Handle type="target" position={Position.Top} />}

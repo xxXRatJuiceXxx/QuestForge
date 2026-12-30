@@ -1,10 +1,11 @@
-import { BaseEdge, EdgeLabelRenderer, getBezierPath, useReactFlow, type EdgeProps } from '@xyflow/react';
-import type { AdventureNode, AdventureEdge } from '@web/adventures/model/adventure-editor.types.ts';
+import { BaseEdge, EdgeLabelRenderer, getBezierPath, type EdgeProps } from '@xyflow/react';
+import type { AdventureEdge } from '@web/adventures/model/adventure-editor.types.ts';
 import '@web/adventures/components/editor/transition-edge.css';
 import { EditableText } from '@web/adventures/components/editor/EditableText.tsx';
+import { useAdventureCommand } from '@web/adventures/model/history/useAdventureCommand.ts';
 
 export function TransitionEdge({ id, data, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, markerEnd, selected, style }: EdgeProps<AdventureEdge>) {
-  const { updateEdgeData } = useReactFlow<AdventureNode, AdventureEdge>();
+  const execute = useAdventureCommand();
   const [edgePath, labelX, labelY] = getBezierPath({
     sourceX,
     sourceY,
@@ -15,7 +16,10 @@ export function TransitionEdge({ id, data, sourceX, sourceY, targetX, targetY, s
   });
 
   const onChangeDescription = (description: string) => {
-    updateEdgeData(id, { description: description || null });
+    const previousData = data ?? { description: null };
+    const nextDescription = description.trim() || null;
+    if (previousData.description === nextDescription) return;
+    execute({ type: 'UPDATE_EDGE', edgeId: id, previousData, nextData: { ...previousData, description: nextDescription } });
   };
 
   return (
