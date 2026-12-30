@@ -1,5 +1,5 @@
 import type { AdventureNode, AdventureEdge, AdventureEdgeData, AdventureNodeData } from '@web/adventures/editor/model/adventure-editor.types.ts';
-import type { EdgeChange, EdgeChangeset, NodeChange, NodeChangeset, XYPosition } from '@xyflow/react';
+import type { EdgeChangeset, NodeChangeset, XYPosition } from '@xyflow/react';
 
 export interface NodePositionChange {
   nodeId: string;
@@ -68,7 +68,3 @@ export type AdventureHistoryAction =
   | { type: 'APPLY_NODE_CHANGES'; changes: NodeChangeset<AdventureNode>; recordMove?: boolean }
   | { type: 'APPLY_EDGE_CHANGES'; changes: EdgeChangeset<AdventureEdge> }
   | { type: 'RECORD_MOVE'; command: MoveNodesCommand };
-
-export type TransientNodeChange = Extract<NodeChange<AdventureNode>, { type: 'select' | 'dimensions' | 'position' }>;
-
-export type TransientEdgeChange = Extract<EdgeChange<AdventureEdge>, { type: 'select' }>;
