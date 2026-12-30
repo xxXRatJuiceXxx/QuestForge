@@ -1,7 +1,7 @@
 import { ComponentPreview, Previews } from '@react-buddy/ide-toolbox';
 import { PaletteTree } from '@web/dev/palette';
 import { App } from '@web/App.tsx';
-import { AdventureEditor } from '@web/adventures/components/editor/AdventureEditor.tsx';
+import { AdventureEditor } from '@web/adventures/editor/components/canvas/AdventureEditor.tsx';
 import { adventureDraftMock } from '@web/dev/mocks/adventure-draft.mock.ts';
 
 const ComponentPreviews = () => {
