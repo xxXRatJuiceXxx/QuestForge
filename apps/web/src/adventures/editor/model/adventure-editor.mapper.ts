@@ -1,4 +1,4 @@
-import type { AdventureEdge, AdventureNode } from '@web/adventures/model/adventure-editor.types.ts';
+import type { AdventureEdge, AdventureNode } from '@web/adventures/editor/model/adventure-editor.types.ts';
 import type { DraftScene, DraftTransition } from '@web/common/api/adventure/draft/adventure-draft.types.ts';
 
 export function sceneToNode(scene: DraftScene): AdventureNode {

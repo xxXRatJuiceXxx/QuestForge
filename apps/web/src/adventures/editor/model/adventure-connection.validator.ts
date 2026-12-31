@@ -1,5 +1,5 @@
 import type { Connection } from '@xyflow/react';
-import type { AdventureNode, AdventureEdge } from '@web/adventures/model/adventure-editor.types.ts';
+import type { AdventureNode, AdventureEdge } from '@web/adventures/editor/model/adventure-editor.types.ts';
 
 export function isValidAdventureConnection(connection: Pick<Connection, 'source' | 'target'>, nodes: readonly AdventureNode[], edges: readonly AdventureEdge[]): boolean {
   const { source, target } = connection;

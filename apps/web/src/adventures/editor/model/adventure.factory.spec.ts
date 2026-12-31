@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createAdventureEdge, createAdventureNode, createInitialAdventureNodes } from '@web/adventures/model/adventure.factory.ts';
+import { createAdventureEdge, createAdventureNode, createInitialAdventureNodes } from '@web/adventures/editor/model/adventure.factory.ts';
 import type { DraftScene } from '@web/common/api/adventure/draft/adventure-draft.types.ts';
 
 const scene: DraftScene = {

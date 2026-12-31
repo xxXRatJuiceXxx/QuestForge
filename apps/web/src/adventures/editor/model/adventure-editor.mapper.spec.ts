@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { edgeToTransition, nodeToScene, sceneToNode, transitionToEdge } from '@web/adventures/model/adventure-editor.mapper.ts';
+import { edgeToTransition, nodeToScene, sceneToNode, transitionToEdge } from '@web/adventures/editor/model/adventure-editor.mapper.ts';
 import type { DraftScene, DraftTransition } from '@web/common/api/adventure/draft/adventure-draft.types.ts';
 
 const scene: DraftScene = {

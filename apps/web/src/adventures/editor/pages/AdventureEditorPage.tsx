@@ -7,10 +7,10 @@ import { z } from 'zod';
 import { withNavigate, type WithNavigateProps } from '@web/common/hooks/withNavigate.tsx';
 import { getAdventureDraft } from '@web/common/api/adventure/draft/adventure-draft.api.ts';
 import { appRouteTree } from '@web/common/router/router.config.tsx';
-import '@web/adventures/components/pages/adventure-editor-page.css';
+import '@web/adventures/editor/pages/adventure-editor-page.css';
 
 const AdventureEditor = lazy(async () => {
-  const { AdventureEditor } = await import('@web/adventures/components/editor/AdventureEditor.tsx');
+  const { AdventureEditor } = await import('@web/adventures/editor/components/canvas/AdventureEditor.tsx');
   return { default: AdventureEditor };
 });
 

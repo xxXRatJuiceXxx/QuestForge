@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
-import '@web/adventures/components/editor/editable-text.css';
+import '@web/adventures/editor/components/editable-text/editable-text.css';
 
 interface EditableTextProps {
   value: string;

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { EditableText } from '@web/adventures/components/editor/EditableText.tsx';
+import { EditableText } from '@web/adventures/editor/components/editable-text/EditableText.tsx';
 
 const initialValue = 'Исходный текст';
 const placeholder = 'Введите текст';

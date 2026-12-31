@@ -1,8 +1,8 @@
 import { BookOpen, Flag, GripVertical, type LucideIcon } from 'lucide-react';
 import type { DragEvent } from 'react';
-import type { DraggableSceneType } from '@web/adventures/model/adventure-editor.types.ts';
-import '@web/adventures/components/editor/editor-sidebar.css';
-import { SCENE_DRAG_MIME_TYPE } from '@web/adventures/model/adventure-editor.constants.ts';
+import type { DraggableSceneType } from '@web/adventures/editor/model/adventure-editor.types.ts';
+import '@web/adventures/editor/components/sidebar/editor-sidebar.css';
+import { SCENE_DRAG_MIME_TYPE } from '@web/adventures/editor/model/adventure-editor.constants.ts';
 
 interface SidebarItem {
   type: DraggableSceneType;

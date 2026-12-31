@@ -1,8 +1,8 @@
 import { createEvent, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AdventureEditor } from '@web/adventures/components/editor/AdventureEditor.tsx';
-import { SCENE_DRAG_MIME_TYPE } from '@web/adventures/model/adventure-editor.constants.ts';
+import { AdventureEditor } from '@web/adventures/editor/components/canvas/AdventureEditor.tsx';
+import { SCENE_DRAG_MIME_TYPE } from '@web/adventures/editor/model/adventure-editor.constants.ts';
 import { stubResizeObserver } from '@web/test/stubResizeObserver.ts';
 import type { AdventureDraft } from '@web/common/api/adventure/draft/adventure-draft.types.ts';
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { isValidAdventureConnection } from '@web/adventures/model/adventure-connection.validator.ts';
-import { sceneToNode } from '@web/adventures/model/adventure-editor.mapper.ts';
-import type { AdventureEdge } from '@web/adventures/model/adventure-editor.types.ts';
+import { isValidAdventureConnection } from '@web/adventures/editor/model/adventure-connection.validator.ts';
+import { sceneToNode } from '@web/adventures/editor/model/adventure-editor.mapper.ts';
+import type { AdventureEdge } from '@web/adventures/editor/model/adventure-editor.types.ts';
 import type { DraftScene } from '@web/common/api/adventure/draft/adventure-draft.types.ts';
 
 function node(id: string, sceneType: DraftScene['sceneType']) {
