@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
-const canonicalUuidSchema = z.uuid().transform((id) => id.toLowerCase());
+export const canonicalUuidSchema = z.uuid().transform((id) => id.toLowerCase());
 
 export const sceneTypeSchema = z.enum(['START', 'SCENE', 'END']);
 
-const draftSceneSchema = z.object({
+export const draftSceneSchema = z.object({
   id: canonicalUuidSchema,
   name: z.string().nonempty(),
   sceneType: sceneTypeSchema,
@@ -13,7 +13,7 @@ const draftSceneSchema = z.object({
   coordinateY: z.number(),
 });
 
-const draftTransitionSchema = z.object({
+export const draftTransitionSchema = z.object({
   id: canonicalUuidSchema,
   sourceSceneId: canonicalUuidSchema,
   targetSceneId: canonicalUuidSchema,

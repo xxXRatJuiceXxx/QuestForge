@@ -7,7 +7,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '@api/app.module.js';
 import { PrismaService } from '@api/database/prisma.service.js';
-import type { AdventureDraft, DraftScene, DraftTransition } from '@api/adventures/schemas/adventure-draft.schema.js';
+import type { AdventureDraft, DraftScene, DraftTransition } from '@questforge/adventure-core';
 
 type Actor = { id: string; accessToken: string };
 const password = 'QuestForgePassword123';

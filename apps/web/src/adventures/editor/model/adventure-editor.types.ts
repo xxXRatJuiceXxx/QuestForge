@@ -1,5 +1,5 @@
+import { type DraftScene, type DraftTransition, sceneTypeSchema } from '@questforge/adventure-core';
 import type { Node, Edge } from '@xyflow/react';
-import { type DraftScene, type DraftTransition, sceneTypeSchema } from '@web/common/api/adventure/draft/adventure-draft.types.ts';
 import type { z } from 'zod';
 
 export type SceneType = DraftScene['sceneType'];

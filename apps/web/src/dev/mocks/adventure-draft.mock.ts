@@ -1,4 +1,4 @@
-import type { AdventureDraft } from '@web/common/api/adventure/draft/adventure-draft.types.ts';
+import type { AdventureDraft } from '@questforge/adventure-core';
 
 const sceneIds = {
   start: '10000000-0000-4000-8000-000000000001',

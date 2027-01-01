@@ -1,8 +1,8 @@
+import type { DraftScene } from '@questforge/adventure-core';
 import type { Connection, XYPosition } from '@xyflow/react';
 import { SCENE_VERTICAL_STEP } from '@web/adventures/editor/model/adventure-editor.constants.ts';
 import { sceneToNode, transitionToEdge } from '@web/adventures/editor/model/adventure-editor.mapper.ts';
 import { type AdventureEdge, type AdventureNode, type SceneType, sceneNames } from '@web/adventures/editor/model/adventure-editor.types.ts';
-import type { DraftScene } from '@web/common/api/adventure/draft/adventure-draft.types.ts';
 
 export function createAdventureEdge(connection: Connection): AdventureEdge {
   return transitionToEdge({

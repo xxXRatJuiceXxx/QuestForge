@@ -51,17 +51,26 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Build adventure core
+        run: pnpm build:core
+
       - name: Generate Prisma Client
         run: pnpm --filter ./apps/api exec prisma generate
 
       - name: Check formatting
         run: pnpm format:check
 
+      - name: Lint adventure core
+        run: pnpm lint:core
+
       - name: Lint frontend
         run: pnpm lint:web
 
       - name: Lint backend
         run: pnpm lint:api
+
+      - name: Test adventure core
+        run: pnpm test:core
 
       - name: Test frontend
         run: pnpm test:web

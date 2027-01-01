@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdventureDraftService } from '@api/adventures/draft/adventure-draft.service.js';
-import type { AdventureDraft } from '@api/adventures/schemas/adventure-draft.schema.js';
+import type { AdventureDraft } from '@questforge/adventure-core';
 import { ResourceNotFoundError } from '@api/common/errors/resource-not-found.error.js';
 import { RevisionConflictError } from '@api/common/errors/revision-conflict.error.js';
 import { PrismaService } from '@api/database/prisma.service.js';

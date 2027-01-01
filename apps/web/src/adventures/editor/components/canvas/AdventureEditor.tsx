@@ -1,4 +1,5 @@
-import type { AdventureDraft } from '@web/common/api/adventure/draft/adventure-draft.types.ts';
+import type { AdventureDraft } from '@questforge/adventure-core';
+
 import {
   Background,
   BackgroundVariant,
