@@ -11,6 +11,7 @@
     "build:web": "pnpm --filter ./apps/web run build",
     "lint:web": "pnpm --filter ./apps/web run lint",
     "build:core": "pnpm --filter @questforge/adventure-core run build",
+    "test:core": "pnpm --filter @questforge/adventure-core run test",
     "dev:core": "pnpm --filter @questforge/adventure-core run dev",
     "dev:api": "pnpm --filter ./apps/api run start:dev",
     "build:api": "pnpm --filter ./apps/api run build",

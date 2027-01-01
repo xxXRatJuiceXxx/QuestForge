@@ -1,50 +1,15 @@
 import type { DraftScene, DraftTransition } from './adventure-draft.schema.js';
+import { calculateDiff, type DiffResult } from '../utils/calculate-diff.js';
 
-export function calculateSceneDiff(existingScenes: readonly DraftScene[], incomingScenes: readonly DraftScene[]) {
+export function calculateSceneDiff(existingScenes: readonly DraftScene[], incomingScenes: readonly DraftScene[]): DiffResult<DraftScene> {
   return calculateDiff(existingScenes, incomingScenes, hasSceneChanged);
 }
 
-export function calculateTransitionDiff(existingTransitions: readonly DraftTransition[], incomingTransitions: readonly DraftTransition[]) {
+export function calculateTransitionDiff(existingTransitions: readonly DraftTransition[], incomingTransitions: readonly DraftTransition[]): DiffResult<DraftTransition> {
   return calculateDiff(existingTransitions, incomingTransitions, hasTransitionChanged);
 }
 
-interface DiffResult<T> {
-  toCreate: T[];
-  toUpdate: T[];
-  toDelete: string[];
-}
-
-export function hasChanges(diff: DiffResult<unknown>): boolean {
-  return diff.toCreate.length > 0 || diff.toUpdate.length > 0 || diff.toDelete.length > 0;
-}
-
-export function calculateDiff<T extends { id: string }>(
-  existingItems: readonly T[],
-  incomingItems: readonly T[],
-  hasChanged: (existingItem: T, incomingItem: T) => boolean,
-): DiffResult<T> {
-  const existingItemsById = new Map(existingItems.map((existingItem) => [existingItem.id, existingItem]));
-  const toCreate: T[] = [];
-  const toUpdate: T[] = [];
-
-  for (const incomingItem of incomingItems) {
-    const existingItem = existingItemsById.get(incomingItem.id);
-    if (!existingItem) {
-      toCreate.push(incomingItem);
-      continue;
-    }
-    if (hasChanged(existingItem, incomingItem)) toUpdate.push(incomingItem);
-    existingItemsById.delete(incomingItem.id);
-  }
-
-  return {
-    toCreate,
-    toUpdate,
-    toDelete: [...existingItemsById.keys()],
-  };
-}
-
-function hasSceneChanged(existingScene: DraftScene, incomingScene: DraftScene): boolean {
+export function hasSceneChanged(existingScene: DraftScene, incomingScene: DraftScene): boolean {
   return (
     existingScene.name !== incomingScene.name ||
     existingScene.description !== incomingScene.description ||
@@ -54,7 +19,7 @@ function hasSceneChanged(existingScene: DraftScene, incomingScene: DraftScene): 
   );
 }
 
-function hasTransitionChanged(existingTransition: DraftTransition, incomingTransition: DraftTransition): boolean {
+export function hasTransitionChanged(existingTransition: DraftTransition, incomingTransition: DraftTransition): boolean {
   return (
     existingTransition.sourceSceneId !== incomingTransition.sourceSceneId ||
     existingTransition.description !== incomingTransition.description ||

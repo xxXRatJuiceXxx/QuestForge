@@ -66,6 +66,9 @@ jobs:
       - name: Lint backend
         run: pnpm lint:api
 
+      - name: Test adventure core
+        run: pnpm test:core
+
       - name: Test frontend
         run: pnpm test:web
 

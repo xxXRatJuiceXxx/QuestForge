@@ -468,6 +468,7 @@ pnpm --filter ./apps/web run dev:preview
 | `pnpm run build:web`    | Проверка TypeScript и сборка frontend            |
 | `pnpm run lint:api`     | Lint backend                                     |
 | `pnpm run lint:web`     | Lint frontend                                    |
+| `pnpm run test:core`    | Unit-тесты общего пакета Adventure Core          |
 | `pnpm run test:web`     | Frontend-тесты Vitest и React Testing Library    |
 | `pnpm run test:api`     | Unit-тесты backend                               |
 | `pnpm run test:api:e2e` | E2e-тесты backend через тестовое HTTP-приложение |
