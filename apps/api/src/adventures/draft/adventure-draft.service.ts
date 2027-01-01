@@ -2,11 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { ResourceNotFoundError } from '@api/common/errors/resource-not-found.error.js';
 import { RevisionConflictError } from '@api/common/errors/revision-conflict.error.js';
 import { GraphIntegrityError } from '@api/quest-runtime/errors/graph-integrity.error.js';
-import type { AdventureDraft } from '@api/adventures/schemas/adventure-draft.schema.js';
 import { PrismaService } from '@api/database/prisma.service.js';
 import { adventureDraftSelect } from '@api/adventures/adventure.projection.js';
 import { Prisma } from '@api/generated/prisma/client.js';
-import { calculateSceneDiff, calculateTransitionDiff, hasChanges } from '@api/adventures/draft/adventure-draft.diff.js';
+import { type AdventureDraft, compareAdventureDrafts } from '@questforge/adventure-core';
 import { validateGraphIntegrity } from '@api/quest-runtime/validators/graph-integrity.validator.js';
 
 @Injectable()
@@ -33,9 +32,8 @@ export class AdventureDraftService {
         }
         validateGraphIntegrity(draft.scenes, draft.transitions);
 
-        const sceneDiff = calculateSceneDiff(existingDraft.scenes, draft.scenes);
-        const transitionDiff = calculateTransitionDiff(existingDraft.transitions, draft.transitions);
-        if (!hasChanges(sceneDiff) && !hasChanges(transitionDiff)) {
+        const { sceneDiff, transitionDiff, hasChanges } = compareAdventureDrafts(existingDraft, draft);
+        if (!hasChanges) {
           // Prisma can load relations in separate queries. Recheck the revision before returning the graph.
           const currentRevision = await this.findDraftRevision(tx, userId, adventureId);
           if (currentRevision !== draft.draftRevision) throw new RevisionConflictError('Draft revision conflict');
@@ -94,7 +92,7 @@ export class AdventureDraftService {
     await tx.scene.update({ where: { id: previousStartScene.id, adventureId }, data: { sceneType: 'SCENE' } });
   }
 
-  private async saveScenes(tx: Prisma.TransactionClient, adventureId: string, sceneDiff: ReturnType<typeof calculateSceneDiff>): Promise<void> {
+  private async saveScenes(tx: Prisma.TransactionClient, adventureId: string, sceneDiff: ReturnType<typeof compareAdventureDrafts>['sceneDiff']): Promise<void> {
     if (sceneDiff.toCreate.length > 0) {
       await tx.scene.createMany({ data: sceneDiff.toCreate.map((scene) => ({ ...scene, adventureId })) });
     }

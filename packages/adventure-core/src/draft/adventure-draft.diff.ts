@@ -1,4 +1,4 @@
-import type { DraftScene, DraftTransition } from '@api/adventures/schemas/adventure-draft.schema.js';
+import type { DraftScene, DraftTransition } from './adventure-draft.schema.js';
 
 export function calculateSceneDiff(existingScenes: readonly DraftScene[], incomingScenes: readonly DraftScene[]) {
   return calculateDiff(existingScenes, incomingScenes, hasSceneChanged);

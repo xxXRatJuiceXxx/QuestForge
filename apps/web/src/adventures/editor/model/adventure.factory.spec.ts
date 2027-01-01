@@ -1,6 +1,6 @@
+import type { DraftScene } from '@questforge/adventure-core';
 import { describe, expect, it } from 'vitest';
 import { createAdventureEdge, createAdventureNode, createInitialAdventureNodes } from '@web/adventures/editor/model/adventure.factory.ts';
-import type { DraftScene } from '@web/common/api/adventure/draft/adventure-draft.types.ts';
 
 const scene: DraftScene = {
   id: 'a0000000-0000-4000-8000-000000000001',

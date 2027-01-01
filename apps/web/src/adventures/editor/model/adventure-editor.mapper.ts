@@ -1,5 +1,6 @@
+import type { AdventureDraft, DraftScene, DraftTransition } from '@questforge/adventure-core';
 import type { AdventureEdge, AdventureNode } from '@web/adventures/editor/model/adventure-editor.types.ts';
-import type { DraftScene, DraftTransition } from '@web/common/api/adventure/draft/adventure-draft.types.ts';
+import type { AdventureGraph } from '@web/adventures/editor/model/history/adventure-history.types.ts';
 
 export function sceneToNode(scene: DraftScene): AdventureNode {
   return {
@@ -44,5 +45,13 @@ export function edgeToTransition(edge: AdventureEdge): DraftTransition {
     targetSceneId: edge.target,
     sourceSceneId: edge.source,
     description: edge.data?.description ?? null,
+  };
+}
+
+export function graphToDraft(graph: AdventureGraph, draftRevision: number): AdventureDraft {
+  return {
+    draftRevision,
+    scenes: graph.nodes.map(nodeToScene),
+    transitions: graph.edges.map(edgeToTransition),
   };
 }

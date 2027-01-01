@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { DraftScene, DraftTransition } from '@api/adventures/schemas/adventure-draft.schema.js';
-import { calculateSceneDiff, calculateTransitionDiff, hasChanges } from '@api/adventures/draft/adventure-draft.diff.js';
+import { calculateSceneDiff, calculateTransitionDiff, compareAdventureDrafts, type DraftScene, type DraftTransition, hasChanges } from '@questforge/adventure-core';
 
 const scene: DraftScene = { id: 'scene', name: 'Forest', sceneType: 'SCENE', description: null, coordinateX: 0, coordinateY: 0 };
 const transition: DraftTransition = { id: 'edge', sourceSceneId: 'start', targetSceneId: 'end', description: null };
@@ -42,5 +41,30 @@ describe('calculateTransitionDiff', () => {
   it('distinguishes replacing an edge ID from updating its data', () => {
     const replacement = { ...transition, id: 'replacement' };
     expect(calculateTransitionDiff([transition], [replacement])).toEqual({ ...emptyDiff, toCreate: [replacement], toDelete: [transition.id] });
+  });
+});
+
+describe('compareAdventureDrafts', () => {
+  it('ignores revision and order when graph content is unchanged', () => {
+    const otherScene = { ...scene, id: 'other' };
+    const otherTransition = { ...transition, id: 'other-edge' };
+    const existing = { draftRevision: 1, scenes: [scene, otherScene], transitions: [transition, otherTransition] };
+    const incoming = { draftRevision: 2, scenes: [otherScene, scene], transitions: [otherTransition, transition] };
+    expect(compareAdventureDrafts(existing, incoming)).toEqual({ sceneDiff: emptyDiff, transitionDiff: emptyDiff, hasChanges: false });
+  });
+
+  it('reports scene and transition changes independently', () => {
+    const updatedScene = { ...scene, name: 'Cave' };
+    const existing = { scenes: [scene], transitions: [transition] };
+    expect(compareAdventureDrafts(existing, { ...existing, scenes: [updatedScene] })).toEqual({
+      sceneDiff: { ...emptyDiff, toUpdate: [updatedScene] },
+      transitionDiff: emptyDiff,
+      hasChanges: true,
+    });
+    expect(compareAdventureDrafts(existing, { ...existing, transitions: [] })).toEqual({
+      sceneDiff: emptyDiff,
+      transitionDiff: { ...emptyDiff, toDelete: [transition.id] },
+      hasChanges: true,
+    });
   });
 });

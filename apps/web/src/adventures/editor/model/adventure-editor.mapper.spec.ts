@@ -1,6 +1,6 @@
+import type { DraftScene, DraftTransition } from '@questforge/adventure-core';
 import { describe, expect, it } from 'vitest';
-import { edgeToTransition, nodeToScene, sceneToNode, transitionToEdge } from '@web/adventures/editor/model/adventure-editor.mapper.ts';
-import type { DraftScene, DraftTransition } from '@web/common/api/adventure/draft/adventure-draft.types.ts';
+import { edgeToTransition, graphToDraft, nodeToScene, sceneToNode, transitionToEdge } from '@web/adventures/editor/model/adventure-editor.mapper.ts';
 
 const scene: DraftScene = {
   id: 'a0000000-0000-4000-8000-000000000001',
@@ -60,5 +60,20 @@ describe('adventure editor transition mapper', () => {
 
     expect(transitionToEdge(transition)).toEqual(edge);
     expect(edgeToTransition(edge)).toEqual(transition);
+  });
+});
+
+describe('graphToDraft', () => {
+  it('serializes the current graph and revision without React Flow state', () => {
+    const movedScene = { ...scene, coordinateX: -18.5, coordinateY: 15 };
+    const end = { ...scene, id: transition.targetSceneId, sceneType: 'END' } satisfies DraftScene;
+    const node = { ...sceneToNode(movedScene), selected: true, dragging: true };
+    const edge = { ...transitionToEdge(transition), data: undefined, selected: true };
+
+    expect(graphToDraft({ nodes: [node, sceneToNode(end)], edges: [edge] }, 7)).toEqual({
+      draftRevision: 7,
+      scenes: [movedScene, end],
+      transitions: [{ ...transition, description: null }],
+    });
   });
 });

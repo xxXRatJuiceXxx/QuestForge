@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { canonicalUuidSchema } from '@api/common/schemas/uuid.schema.js';
+
+import { canonicalUuidSchema } from '@questforge/adventure-core';
 
 export const advancePlaythroughSchema = z.object({
   transitionId: canonicalUuidSchema,

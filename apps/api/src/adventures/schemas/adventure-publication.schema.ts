@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import { adventureDraftSchema } from '@api/adventures/schemas/adventure-draft.schema.js';
+import { adventureDraftSchema } from '@questforge/adventure-core';
 
 export const publishAdventureSchema = adventureDraftSchema.pick({
   draftRevision: true,

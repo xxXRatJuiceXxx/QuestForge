@@ -3,7 +3,7 @@ import { QueryStatus } from '@web/common/ui/QueryStatus.tsx';
 import { skipToken, useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
-import { z } from 'zod';
+import { canonicalUuidSchema } from '@questforge/adventure-core';
 import { withNavigate, type WithNavigateProps } from '@web/common/hooks/withNavigate.tsx';
 import { getAdventureDraft } from '@web/common/api/adventure/draft/adventure-draft.api.ts';
 import { appRouteTree } from '@web/common/router/router.config.tsx';
@@ -14,14 +14,12 @@ const AdventureEditor = lazy(async () => {
   return { default: AdventureEditor };
 });
 
-const adventureIdSchema = z.uuid().transform((id) => id.toLowerCase());
-
 interface AdventureEditorPageProps {
   userId: string;
 }
 
 function AdventureEditorPageElement({ userId, params }: AdventureEditorPageProps & WithNavigateProps<'adventureId'>) {
-  const { data: adventureId } = adventureIdSchema.safeParse(params.adventureId);
+  const { data: adventureId } = canonicalUuidSchema.safeParse(params.adventureId);
   const { adventures } = appRouteTree.authenticated.children;
   const { isPending, data, isError, refetch } = useQuery({
     queryKey: ['adventures', userId, adventureId, 'draft'],

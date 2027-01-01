@@ -1,3 +1,4 @@
+import type { AdventureDraft } from '@questforge/adventure-core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -9,7 +10,6 @@ import type { AppRoutesOptions } from '@web/common/router/router.types.ts';
 import { authStore } from '@web/auth/auth.store.ts';
 import { deferred } from '@web/test/deferred.ts';
 import { stubResizeObserver } from '@web/test/stubResizeObserver.ts';
-import type { AdventureDraft } from '@web/common/api/adventure/draft/adventure-draft.types.ts';
 
 const user = { id: '36a5de55-4d9b-444f-8aa9-5d6e304c125a', displayName: 'Следопыт', sessionId: '4a42c8a9-9bd1-4f20-9568-60ed06213c29' };
 const adventure = {

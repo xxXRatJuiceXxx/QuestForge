@@ -5,7 +5,7 @@ import type { AuthenticatedUser } from '@api/authorization/authorization.type.js
 import * as adventureSchema from '@api/adventures/schemas/adventureSchema.js';
 import { createAdventureSchema } from '@api/adventures/schemas/adventureSchema.js';
 import { AdventureDraftService } from '@api/adventures/draft/adventure-draft.service.js';
-import { type AdventureDraft, adventureDraftSchema } from '@api/adventures/schemas/adventure-draft.schema.js';
+import { type AdventureDraft, adventureDraftSchema } from '@questforge/adventure-core';
 import { AdventurePublicationService } from '@api/adventures/publication/adventure-publication.service.js';
 import { type PublishAdventureDto, publishAdventureSchema } from '@api/adventures/schemas/adventure-publication.schema.js';
 import type { Response } from 'express';
