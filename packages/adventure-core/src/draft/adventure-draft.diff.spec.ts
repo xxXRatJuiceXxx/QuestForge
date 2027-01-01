@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { calculateSceneDiff, calculateTransitionDiff, compareAdventureDrafts, type DraftScene, type DraftTransition, hasChanges } from '@questforge/adventure-core';
+import { calculateSceneDiff, calculateTransitionDiff, compareAdventureDrafts, type DraftScene, type DraftTransition } from '../index.js';
+import { hasChanges } from '../utils/calculate-diff.js';
 
 const scene: DraftScene = { id: 'scene', name: 'Forest', sceneType: 'SCENE', description: null, coordinateX: 0, coordinateY: 0 };
 const transition: DraftTransition = { id: 'edge', sourceSceneId: 'start', targetSceneId: 'end', description: null };

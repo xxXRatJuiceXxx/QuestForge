@@ -60,6 +60,9 @@ jobs:
       - name: Check formatting
         run: pnpm format:check
 
+      - name: Lint adventure core
+        run: pnpm lint:core
+
       - name: Lint frontend
         run: pnpm lint:web
 
