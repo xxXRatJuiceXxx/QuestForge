@@ -1,9 +1,11 @@
 import { type AdventureDraft, hasDraftChanges } from '@questforge/adventure-core';
 import type { AdventureGraph } from '@web/adventures/editor/model/history/adventure-history.types.ts';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { graphToDraft } from '@web/adventures/editor/model/adventure-editor.mapper.ts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { saveAdventureDraft } from '@web/common/api/adventure/draft/adventure-draft.api.ts';
+
+const AUTOSAVE_DELAY_MS = 2000;
 
 interface AdventurePersistenceOptions {
   adventureId: string;
@@ -46,6 +48,13 @@ export function useAdventurePersistence({ initialDraft, graph, adventureId, user
     return savingPromise.current;
   }, [isDirty, currentDraft, mutateAsync]);
 
+  useEffect(() => {
+    if (!isDirty || isPending || isError) return;
+    const timeout = setTimeout(() => {
+      save().catch(() => {});
+    }, AUTOSAVE_DELAY_MS);
+    return () => clearTimeout(timeout);
+  }, [isDirty, isError, isPending, save]);
   return {
     error,
     isDirty,
