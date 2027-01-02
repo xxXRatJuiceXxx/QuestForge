@@ -18,7 +18,7 @@ import '@xyflow/react/dist/style.css';
 import '@web/adventures/editor/components/canvas/adventure-editor.css';
 import { type AdventureEdge, type AdventureNode, type DraggableSceneType, draggableSceneTypeSchema } from '@web/adventures/editor/model/adventure-editor.types.ts';
 import { transitionToEdge } from '@web/adventures/editor/model/adventure-editor.mapper.ts';
-import { type DragEvent, useCallback, useMemo } from 'react';
+import { type DragEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SceneNode } from '@web/adventures/editor/components/scene-node/SceneNode.tsx';
 import { createAdventureEdge, createAdventureNode, createInitialAdventureNodes } from '@web/adventures/editor/model/adventure.factory.ts';
 import { EditorSidebar } from '@web/adventures/editor/components/sidebar/EditorSidebar.tsx';
@@ -28,8 +28,9 @@ import { TransitionEdge } from '@web/adventures/editor/components/transition-edg
 import { useAdventureHistory } from '@web/adventures/editor/hooks/useAdventureHistory.ts';
 import type { AdventureGraph } from '@web/adventures/editor/model/history/adventure-history.types.ts';
 import { AdventureCommandContext } from '@web/adventures/editor/hooks/useAdventureCommand.ts';
-import { useAdventureHistoryShortcuts } from '@web/adventures/editor/hooks/useAdventureHistoryShortcuts.ts';
-import { Redo2, Undo2 } from 'lucide-react';
+import { useAdventureEditorShortcuts } from '@web/adventures/editor/hooks/useAdventureEditorShortcuts.ts';
+import { Redo2, Save, Undo2 } from 'lucide-react';
+import { useAdventurePersistence } from '@web/adventures/editor/hooks/useAdventurePersistence.ts';
 
 const nodeTypes = { scene: SceneNode };
 const edgeTypes = { transition: TransitionEdge };
@@ -38,6 +39,8 @@ const deleteKeys = ['Delete', 'Backspace'];
 
 interface AdventureEditorProps {
   adventureDraft: AdventureDraft;
+  adventureId: string;
+  userId: string;
 }
 
 export function AdventureEditor(props: AdventureEditorProps) {
@@ -48,18 +51,44 @@ export function AdventureEditor(props: AdventureEditorProps) {
   );
 }
 
-function AdventureEditorCanvas({ adventureDraft }: AdventureEditorProps) {
+function AdventureEditorCanvas({ adventureDraft, adventureId, userId }: AdventureEditorProps) {
+  const [saveRequestId, setSaveRequestId] = useState(0);
   const initialGraph = useMemo<AdventureGraph>(
     () => ({ nodes: createInitialAdventureNodes(adventureDraft.scenes), edges: adventureDraft.transitions.map(transitionToEdge) }),
     [adventureDraft.scenes, adventureDraft.transitions],
   );
   const { nodes, edges, execute, undo, redo, canUndo, canRedo, onNodesChange, onEdgesChange, onDelete, startMovingNodes, finishMovingNodes } =
     useAdventureHistory(initialGraph);
-  const onKeyDown = useAdventureHistoryShortcuts({
+  const { save, isDirty, isSaving, isError } = useAdventurePersistence({
+    adventureId,
+    userId,
+    initialDraft: adventureDraft,
+    graph: { nodes, edges },
+  });
+  const handledSaveRequestId = useRef(0);
+  const requestSave = useCallback(() => {
+    setSaveRequestId((previous) => previous + 1);
+  }, []);
+  const handleSave = useCallback(() => {
+    save().catch(() => {});
+  }, [save]);
+
+  useEffect(() => {
+    if (saveRequestId === handledSaveRequestId.current) return;
+    if (isSaving) return;
+    handledSaveRequestId.current = saveRequestId;
+    if (!isDirty) return;
+    handleSave();
+  }, [saveRequestId, isSaving, isDirty, handleSave]);
+
+  const canSaveGraph = isDirty && !isSaving;
+
+  const onKeyDown = useAdventureEditorShortcuts({
     undo,
     redo,
     canUndo,
     canRedo,
+    requestSave,
   });
   const { getZoom, screenToFlowPosition, setCenter } = useReactFlow();
   const addScene = useCallback(
@@ -133,11 +162,19 @@ function AdventureEditorCanvas({ adventureDraft }: AdventureEditorProps) {
               <ControlButton type="button" onClick={redo} disabled={!canRedo} title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить действие">
                 <Redo2 size={16} />
               </ControlButton>
+              <ControlButton type="button" onClick={requestSave} disabled={!canSaveGraph} title="Сохранить (Ctrl+S)" aria-label="Сохранить изменения">
+                <Save size={16} />
+              </ControlButton>
             </Controls>
             <Background color="var(--line)" variant={BackgroundVariant.Dots} gap={24} size={1.5} />
             <MiniMap nodeColor="#777487" maskColor="#10111bb0" nodeStrokeWidth={3} />
           </ReactFlow>
         </AdventureCommandContext>
+        {isError && (
+          <div className="adventure-editor__error" role="alert">
+            Не удалось сохранить изменения
+          </div>
+        )}
       </div>
     </div>
   );

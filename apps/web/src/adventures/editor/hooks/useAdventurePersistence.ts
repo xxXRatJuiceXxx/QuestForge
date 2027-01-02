@@ -1,0 +1,56 @@
+import { type AdventureDraft, hasDraftChanges } from '@questforge/adventure-core';
+import type { AdventureGraph } from '@web/adventures/editor/model/history/adventure-history.types.ts';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { graphToDraft } from '@web/adventures/editor/model/adventure-editor.mapper.ts';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { saveAdventureDraft } from '@web/common/api/adventure/draft/adventure-draft.api.ts';
+
+interface AdventurePersistenceOptions {
+  adventureId: string;
+  initialDraft: AdventureDraft;
+  graph: AdventureGraph;
+  userId: string;
+}
+
+interface AdventurePersistenceResult {
+  save: () => Promise<void>;
+  isDirty: boolean;
+  isSaving: boolean;
+  isError: boolean;
+  error: Error | null;
+}
+
+export function useAdventurePersistence({ initialDraft, graph, adventureId, userId }: AdventurePersistenceOptions): AdventurePersistenceResult {
+  const [savedDraft, setSavedDraft] = useState(initialDraft);
+  const { nodes, edges } = graph;
+  const queryClient = useQueryClient();
+
+  const currentDraft = useMemo(() => graphToDraft({ nodes, edges }, savedDraft.draftRevision), [nodes, edges, savedDraft.draftRevision]);
+  const isDirty = useMemo(() => hasDraftChanges(savedDraft, currentDraft), [savedDraft, currentDraft]);
+
+  const { mutateAsync, error, isError, isPending } = useMutation({
+    mutationFn: (draft: AdventureDraft) => saveAdventureDraft(adventureId, draft),
+    onSuccess: (response) => {
+      setSavedDraft(response);
+      queryClient.setQueryData(['adventures', userId, adventureId, 'draft'], response);
+    },
+  });
+
+  const savingPromise = useRef<Promise<void> | null>(null);
+  const save = useCallback(() => {
+    if (savingPromise.current) return savingPromise.current;
+    if (!isDirty) return Promise.resolve();
+    savingPromise.current = mutateAsync(currentDraft)
+      .then(() => undefined)
+      .finally(() => (savingPromise.current = null));
+    return savingPromise.current;
+  }, [isDirty, currentDraft, mutateAsync]);
+
+  return {
+    error,
+    isDirty,
+    isError,
+    isSaving: isPending,
+    save,
+  };
+}

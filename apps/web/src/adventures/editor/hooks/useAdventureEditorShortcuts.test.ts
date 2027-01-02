@@ -1,14 +1,14 @@
 import { createElement } from 'react';
 import { createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { useAdventureHistoryShortcuts } from '@web/adventures/editor/hooks/useAdventureHistoryShortcuts.ts';
+import { useAdventureEditorShortcuts } from '@web/adventures/editor/hooks/useAdventureEditorShortcuts.ts';
 
 function renderShortcuts({ canUndo = true, canRedo = true } = {}) {
   const undo = vi.fn();
   const redo = vi.fn();
 
   function ShortcutScope() {
-    const onKeyDown = useAdventureHistoryShortcuts({ undo, redo, canUndo, canRedo });
+    const onKeyDown = useAdventureEditorShortcuts({ undo, redo, canUndo, canRedo });
     return createElement(
       'div',
       { onKeyDown },
@@ -28,7 +28,7 @@ function renderShortcuts({ canUndo = true, canRedo = true } = {}) {
   return { undo, redo, keydown };
 }
 
-describe('useAdventureHistoryShortcuts', () => {
+describe('useAdventureEditorShortcuts', () => {
   it.each([
     { label: 'Ctrl+Z', key: { code: 'KeyZ', ctrlKey: true }, action: 'undo' },
     { label: 'Cmd+Z', key: { code: 'KeyZ', metaKey: true }, action: 'undo' },

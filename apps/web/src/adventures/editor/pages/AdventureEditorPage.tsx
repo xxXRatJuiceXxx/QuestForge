@@ -43,7 +43,7 @@ function AdventureEditorPageElement({ userId, params }: AdventureEditorPageProps
           <QueryStatus error="Не удалось загрузить черновик" retry={() => void refetch()} />
         ) : (
           <Suspense fallback={<QueryStatus />}>
-            <AdventureEditor key={userId + ':' + adventureId + ':' + data.draftRevision} adventureDraft={data} />
+            <AdventureEditor key={userId + ':' + adventureId + ':' + data.draftRevision} adventureDraft={data} adventureId={adventureId} userId={userId} />
           </Suspense>
         )}
       </div>

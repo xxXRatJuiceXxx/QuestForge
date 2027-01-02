@@ -1,18 +1,25 @@
 import { type KeyboardEvent, useCallback } from 'react';
 
-interface AdventureHistoryShortcutsOptions {
+interface AdventureEditorShortcutsOptions {
   undo: () => void;
   redo: () => void;
+  requestSave: () => void;
   canUndo: boolean;
   canRedo: boolean;
 }
 
-export function useAdventureHistoryShortcuts({ undo, redo, canUndo, canRedo }: AdventureHistoryShortcutsOptions) {
+export function useAdventureEditorShortcuts({ undo, redo, requestSave, canUndo, canRedo }: AdventureEditorShortcutsOptions) {
   return useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
-      if (event.defaultPrevented || event.repeat || event.altKey || event.nativeEvent.isComposing) return;
+      if (event.defaultPrevented || event.altKey || event.nativeEvent.isComposing) return;
       if (event.ctrlKey === event.metaKey) return;
-
+      const isSave = event.code === 'KeyS' && !event.shiftKey;
+      if (isSave) {
+        event.preventDefault();
+        if (!event.repeat) requestSave();
+        return;
+      }
+      if (event.repeat) return;
       const target = event.target;
       if (target instanceof Element) {
         const editable = target.closest('[contenteditable]');
@@ -25,6 +32,6 @@ export function useAdventureHistoryShortcuts({ undo, redo, canUndo, canRedo }: A
       if (isUndo && canUndo) undo();
       if (isRedo && canRedo) redo();
     },
-    [undo, redo, canUndo, canRedo],
+    [undo, redo, requestSave, canUndo, canRedo],
   );
 }

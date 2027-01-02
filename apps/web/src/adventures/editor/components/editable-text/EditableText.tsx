@@ -32,16 +32,17 @@ export function EditableText({ value, onConfirm, placeholder = '', multiline = f
   };
 
   const confirmEditing = () => {
-    if (draft === null || isFinished.current) return;
+    if (draft === null || isFinished.current) return false;
     const result = draft.trim();
     if (required && !result) {
       setError('Поле обязательно для заполнения');
-      return;
+      return false;
     }
     isFinished.current = true;
     if (result !== value) onConfirm(result);
     setError(null);
     setDraft(null);
+    return true;
   };
 
   const handleChange = (event: ChangeEvent<EditableField>) => {
@@ -51,6 +52,17 @@ export function EditableText({ value, onConfirm, placeholder = '', multiline = f
 
   const handleKeyDown = (event: KeyboardEvent<EditableField>) => {
     if (event.nativeEvent.isComposing) return;
+
+    const isSave = (event.ctrlKey || event.metaKey) && event.code === 'KeyS' && !event.shiftKey && !event.altKey;
+
+    if (isSave) {
+      if (event.repeat || !confirmEditing()) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+
+      return;
+    }
 
     if (event.key === 'Escape') {
       event.preventDefault();
