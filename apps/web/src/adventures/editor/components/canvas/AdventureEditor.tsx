@@ -20,7 +20,7 @@ import '@web/adventures/editor/components/canvas/adventure-editor.css';
 
 import { type AdventureEdge, type AdventureNode, type DraggableSceneType, draggableSceneTypeSchema } from '@web/adventures/editor/model/adventure-editor.types.ts';
 
-import { type DragEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type DragEvent, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { SceneNode } from '@web/adventures/editor/components/scene-node/SceneNode.tsx';
 
@@ -37,6 +37,11 @@ import { AdventureCommandContext } from '@web/adventures/editor/hooks/useAdventu
 import { useAdventureEditorShortcuts } from '@web/adventures/editor/hooks/useAdventureEditorShortcuts.ts';
 import { Redo2, Save, Undo2 } from 'lucide-react';
 import { useAdventurePersistence } from '@web/adventures/editor/hooks/useAdventurePersistence.ts';
+import { useAdventureDraftRecovery } from '@web/adventures/editor/hooks/useAdventureDraftRecovery.ts';
+import { useAdventureLocalDraft } from '@web/adventures/editor/hooks/useAdventureLocalDraft.ts';
+import { graphToDraft } from '@web/adventures/editor/model/adventure-editor.mapper.ts';
+import { removeLocalDraft } from '@web/adventures/editor/model/adventure-draft.storage.ts';
+import type { AdventureCommand } from '@web/adventures/editor/model/history/adventure-history.types.ts';
 
 const nodeTypes = { scene: SceneNode };
 const edgeTypes = { transition: TransitionEdge };
@@ -54,6 +59,7 @@ interface AdventureEditorProps {
   adventureId: string;
   userId: string;
   reloadDraft: () => Promise<AdventureDraft>;
+  persistenceEnabled?: boolean;
 }
 
 export function AdventureEditor(props: AdventureEditorProps) {
@@ -64,25 +70,34 @@ export function AdventureEditor(props: AdventureEditorProps) {
   );
 }
 
-function AdventureEditorCanvas({ adventureDraft, adventureId, userId, reloadDraft }: AdventureEditorProps) {
+function AdventureEditorCanvas({ adventureDraft, adventureId, userId, reloadDraft, persistenceEnabled = true }: AdventureEditorProps) {
   const [saveRequestId, setSaveRequestId] = useState(0);
   const [reloadStatus, setReloadStatus] = useState<ReloadStatus>('idle');
+  const [isRecoveryError, setIsRecoveryError] = useState(false);
+  const recoveryTitleId = useId();
   const handledSaveRequestId = useRef(0);
   const initialGraph = useMemo(() => createAdventureGraph(adventureDraft), [adventureDraft]);
+  const initialDraft = useMemo(() => graphToDraft(initialGraph, adventureDraft.draftRevision), [initialGraph, adventureDraft.draftRevision]);
+  const { status, localDraft, dismissRecovery } = useAdventureDraftRecovery({ userId, adventureId, serverDraft: adventureDraft, enabled: persistenceEnabled });
+  const isRecoveryPending = status !== 'none';
+  const isReloading = reloadStatus === 'loading';
+  const isEditorBlocked = isReloading || isRecoveryPending;
+  const canPersist = persistenceEnabled && !isEditorBlocked;
   const { nodes, edges, execute, undo, redo, canUndo, canRedo, onNodesChange, onEdgesChange, onDelete, startMovingNodes, finishMovingNodes, resetHistory } =
     useAdventureHistory(initialGraph);
-  const { save, isDirty, isSaving, isError, isConflict, resetPersistence } = useAdventurePersistence({
+  const { currentDraft, save, isDirty, isSaving, isError, isConflict, resetPersistence } = useAdventurePersistence({
     adventureId,
     userId,
-    initialDraft: adventureDraft,
+    initialDraft,
     graph: { nodes, edges },
+    enabled: canPersist,
   });
-  const isReloading = reloadStatus === 'loading';
-  const canSaveGraph = isDirty && !isSaving && !isConflict && !isReloading;
+  const { isLocalSaveError } = useAdventureLocalDraft({ userId, adventureId, currentDraft, isDirty, enabled: canPersist });
+  const canSaveGraph = canPersist && isDirty && !isSaving && !isConflict;
   const requestSave = useCallback(() => {
-    if (isConflict || isReloading) return;
+    if (!canPersist || isConflict) return;
     setSaveRequestId((previous) => previous + 1);
-  }, [isConflict, isReloading]);
+  }, [canPersist, isConflict]);
 
   const handleSave = useCallback(() => {
     save().catch(() => {
@@ -90,17 +105,32 @@ function AdventureEditorCanvas({ adventureDraft, adventureId, userId, reloadDraf
     });
   }, [save]);
 
+  const resetEditor = (draft: AdventureDraft, serverDraft = draft) => {
+    const serverGraph = createAdventureGraph(serverDraft);
+    handledSaveRequestId.current = saveRequestId;
+    resetHistory(draft === serverDraft ? serverGraph : createAdventureGraph(draft));
+    resetPersistence(graphToDraft(serverGraph, serverDraft.draftRevision));
+  };
+
+  const handleRecovery = (choice: 'local' | 'server') => {
+    if (!isRecoveryPending || !localDraft) return;
+    if (choice === 'server' && !removeLocalDraft(userId, adventureId)) {
+      setIsRecoveryError(true);
+      return;
+    }
+    resetEditor(choice === 'local' ? localDraft.draft : adventureDraft, adventureDraft);
+    dismissRecovery();
+  };
+
   const handleReloadDraft = async () => {
-    if (isReloading || !isConflict) return;
+    if (isEditorBlocked || !isConflict) return;
     const confirmed = window.confirm('Загрузить серверную версию? Все несохранённые изменения и история действий будут потеряны.');
     if (!confirmed) return;
     setReloadStatus('loading');
     try {
       const draft = await reloadDraft();
-      const graph = createAdventureGraph(draft);
-      handledSaveRequestId.current = saveRequestId;
-      resetHistory(graph);
-      resetPersistence(draft);
+      removeLocalDraft(userId, adventureId);
+      resetEditor(draft);
       setReloadStatus('idle');
     } catch {
       setReloadStatus('error');
@@ -122,15 +152,22 @@ function AdventureEditorCanvas({ adventureDraft, adventureId, userId, reloadDraf
     requestSave,
   });
   const { getZoom, screenToFlowPosition, setCenter } = useReactFlow();
+  const executeEditorCommand = useCallback(
+    (command: AdventureCommand) => {
+      if (!isEditorBlocked) execute(command);
+    },
+    [execute, isEditorBlocked],
+  );
   const addScene = useCallback(
     (sceneType: DraggableSceneType, position: XYPosition) => {
       const node = createAdventureNode(sceneType, position);
-      execute({ type: 'ADD_NODE', node });
+      executeEditorCommand({ type: 'ADD_NODE', node });
     },
-    [execute],
+    [executeEditorCommand],
   );
 
   const onAddScene = (sceneType: DraggableSceneType) => {
+    if (isEditorBlocked) return;
     const lastNode = nodes.at(-1);
     const position = lastNode ? { x: lastNode.position.x, y: lastNode.position.y + SCENE_VERTICAL_STEP } : { x: 0, y: 0 };
     addScene(sceneType, position);
@@ -143,12 +180,13 @@ function AdventureEditorCanvas({ adventureDraft, adventureId, userId, reloadDraf
   const onConnect = useCallback(
     (connection: Connection) => {
       if (!isValidAdventureConnection(connection, nodes, edges)) return;
-      execute({ type: 'ADD_EDGE', edge: createAdventureEdge(connection) });
+      executeEditorCommand({ type: 'ADD_EDGE', edge: createAdventureEdge(connection) });
     },
-    [nodes, edges, execute],
+    [nodes, edges, executeEditorCommand],
   );
 
   const onDrop = (event: DragEvent<HTMLDivElement>) => {
+    if (isEditorBlocked) return;
     const sceneType = draggableSceneTypeSchema.safeParse(event.dataTransfer.getData(SCENE_DRAG_MIME_TYPE));
     if (!sceneType.success) return;
     event.preventDefault();
@@ -156,17 +194,17 @@ function AdventureEditorCanvas({ adventureDraft, adventureId, userId, reloadDraf
   };
 
   const onDragOver = (event: DragEvent<HTMLDivElement>) => {
-    if (!event.dataTransfer.types.includes(SCENE_DRAG_MIME_TYPE)) return;
+    if (isEditorBlocked || !event.dataTransfer.types.includes(SCENE_DRAG_MIME_TYPE)) return;
     event.preventDefault();
     event.dataTransfer.dropEffect = 'copy';
   };
 
   return (
     <div className="adventure-editor-container">
-      <div className="adventure-editor" tabIndex={0} onKeyDown={onKeyDown} inert={isReloading}>
+      <div className="adventure-editor" tabIndex={0} onKeyDown={isEditorBlocked ? undefined : onKeyDown} inert={isEditorBlocked}>
         <EditorSidebar onAddScene={onAddScene} />
         <div className="adventure-editor__canvas">
-          <AdventureCommandContext value={execute}>
+          <AdventureCommandContext value={executeEditorCommand}>
             <ReactFlow<AdventureNode, AdventureEdge>
               nodeTypes={nodeTypes}
               edgeTypes={edgeTypes}
@@ -180,17 +218,20 @@ function AdventureEditorCanvas({ adventureDraft, adventureId, userId, reloadDraf
               defaultEdgeOptions={defaultEdgeOptions}
               onDrop={onDrop}
               onDragOver={onDragOver}
-              onDelete={onDelete}
+              onDelete={isEditorBlocked ? undefined : onDelete}
               onNodeDragStart={(_, _node, draggedNodes) => startMovingNodes(draggedNodes)}
               onNodeDragStop={(_, _node, draggedNodes) => finishMovingNodes(draggedNodes)}
-              deleteKeyCode={isReloading ? null : deleteKeys}
+              deleteKeyCode={isEditorBlocked ? null : deleteKeys}
+              nodesDraggable={!isEditorBlocked}
+              nodesConnectable={!isEditorBlocked}
+              elementsSelectable={!isEditorBlocked}
               fitView
             >
               <Controls showInteractive={false}>
-                <ControlButton type="button" onClick={undo} disabled={!canUndo} title="Отменить (Ctrl+Z)" aria-label="Отменить действие">
+                <ControlButton type="button" onClick={undo} disabled={isEditorBlocked || !canUndo} title="Отменить (Ctrl+Z)" aria-label="Отменить действие">
                   <Undo2 size={16} />
                 </ControlButton>
-                <ControlButton type="button" onClick={redo} disabled={!canRedo} title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить действие">
+                <ControlButton type="button" onClick={redo} disabled={isEditorBlocked || !canRedo} title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить действие">
                   <Redo2 size={16} />
                 </ControlButton>
                 <ControlButton type="button" onClick={requestSave} disabled={!canSaveGraph} title="Сохранить (Ctrl+S)" aria-label="Сохранить изменения">
@@ -203,7 +244,25 @@ function AdventureEditorCanvas({ adventureDraft, adventureId, userId, reloadDraf
           </AdventureCommandContext>
         </div>
       </div>
-      {isConflict ? (
+      {isRecoveryPending ? (
+        <div className="adventure-editor__recovery" role="dialog" aria-labelledby={recoveryTitleId} aria-describedby={recoveryTitleId + '-description'}>
+          <strong id={recoveryTitleId}>Найдена локальная копия</strong>
+          <p id={recoveryTitleId + '-description'}>
+            {status === 'conflict'
+              ? 'Серверная версия изменилась после создания локальной копии. Если восстановить локальную копию, следующее сохранение заменит текущий граф на сервере.'
+              : 'Восстановите несохранённые изменения или продолжите работу с серверной копией.'}
+          </p>
+          {isRecoveryError && <p role="alert">Не удалось удалить локальную копию. Попробуйте ещё раз.</p>}
+          <div className="adventure-editor__recovery-actions">
+            <button type="button" onClick={() => handleRecovery('local')}>
+              {status === 'conflict' ? 'Восстановить с заменой' : 'Восстановить локальную копию'}
+            </button>
+            <button type="button" onClick={() => handleRecovery('server')}>
+              Использовать серверную копию
+            </button>
+          </div>
+        </div>
+      ) : isConflict ? (
         <div className="adventure-editor__conflict" role="alert">
           <strong>Конфликт версий</strong>
           <p>Приключение было изменено в другом окне. Ваши несохранённые изменения остались в редакторе.</p>
@@ -217,6 +276,10 @@ function AdventureEditorCanvas({ adventureDraft, adventureId, userId, reloadDraf
       ) : isError ? (
         <div className="adventure-editor__error" role="alert">
           Не удалось сохранить изменения. Попробуйте ещё раз.
+        </div>
+      ) : isLocalSaveError ? (
+        <div className="adventure-editor__error" role="alert">
+          Не удалось записать локальную копию. Сохраните изменения на сервере.
         </div>
       ) : null}
     </div>

@@ -6,9 +6,10 @@ import { useAdventureEditorShortcuts } from '@web/adventures/editor/hooks/useAdv
 function renderShortcuts({ canUndo = true, canRedo = true } = {}) {
   const undo = vi.fn();
   const redo = vi.fn();
+  const requestSave = vi.fn();
 
   function ShortcutScope() {
-    const onKeyDown = useAdventureEditorShortcuts({ undo, redo, canUndo, canRedo });
+    const onKeyDown = useAdventureEditorShortcuts({ undo, redo, requestSave, canUndo, canRedo });
     return createElement(
       'div',
       { onKeyDown },
@@ -25,7 +26,7 @@ function renderShortcuts({ canUndo = true, canRedo = true } = {}) {
     fireEvent(target, event);
     return event.defaultPrevented;
   };
-  return { undo, redo, keydown };
+  return { undo, redo, requestSave, keydown };
 }
 
 describe('useAdventureEditorShortcuts', () => {
@@ -40,6 +41,16 @@ describe('useAdventureEditorShortcuts', () => {
     expect(shortcuts.keydown(key)).toBe(true);
     expect(shortcuts[action]).toHaveBeenCalledOnce();
     expect(shortcuts[action === 'undo' ? 'redo' : 'undo']).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { code: 'KeyS', ctrlKey: true },
+    { code: 'KeyS', metaKey: true },
+  ])('requests a save for %j without repeating', (key) => {
+    const { requestSave, keydown } = renderShortcuts();
+    expect(keydown(key)).toBe(true);
+    expect(keydown({ ...key, repeat: true })).toBe(true);
+    expect(requestSave).toHaveBeenCalledOnce();
   });
 
   it('lets input, textarea and nested contenteditable handle native text undo', () => {

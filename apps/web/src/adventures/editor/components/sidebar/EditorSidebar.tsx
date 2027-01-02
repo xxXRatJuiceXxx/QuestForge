@@ -53,7 +53,7 @@ export function EditorSidebar({ onAddScene }: { onAddScene: (sceneType: Draggabl
           </button>
         ))}
       </div>
-      <p className="editor-sidebar__notice">Изменения пока не сохраняются.</p>
+      <p className="editor-sidebar__notice">Изменения сохраняются автоматически.</p>
     </aside>
   );
 }

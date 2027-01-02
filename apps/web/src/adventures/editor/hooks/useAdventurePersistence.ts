@@ -13,11 +13,13 @@ interface AdventurePersistenceOptions {
   initialDraft: AdventureDraft;
   graph: AdventureGraph;
   userId: string;
+  enabled: boolean;
 }
 
 interface AdventurePersistenceResult {
   save: () => Promise<void>;
   resetPersistence: (draft: AdventureDraft) => void;
+  currentDraft: AdventureDraft;
   isDirty: boolean;
   isSaving: boolean;
   isError: boolean;
@@ -25,7 +27,7 @@ interface AdventurePersistenceResult {
   isConflict: boolean;
 }
 
-export function useAdventurePersistence({ initialDraft, graph, adventureId, userId }: AdventurePersistenceOptions): AdventurePersistenceResult {
+export function useAdventurePersistence({ initialDraft, graph, adventureId, userId, enabled }: AdventurePersistenceOptions): AdventurePersistenceResult {
   const [savedDraft, setSavedDraft] = useState(initialDraft);
   const savingPromise = useRef<Promise<void> | null>(null);
   const { nodes, edges } = graph;
@@ -44,7 +46,7 @@ export function useAdventurePersistence({ initialDraft, graph, adventureId, user
 
   const isConflict = error instanceof AuthApiError && error.status === 409;
   const save = useCallback((): Promise<void> => {
-    if (isConflict) return Promise.resolve();
+    if (!enabled || isConflict) return Promise.resolve();
     if (savingPromise.current) return savingPromise.current;
     if (!isDirty) return Promise.resolve();
     savingPromise.current = mutateAsync(currentDraft)
@@ -53,7 +55,7 @@ export function useAdventurePersistence({ initialDraft, graph, adventureId, user
         savingPromise.current = null;
       });
     return savingPromise.current;
-  }, [isConflict, isDirty, mutateAsync, currentDraft]);
+  }, [enabled, isConflict, isDirty, mutateAsync, currentDraft]);
 
   const resetPersistence = useCallback(
     (draft: AdventureDraft) => {
@@ -64,7 +66,7 @@ export function useAdventurePersistence({ initialDraft, graph, adventureId, user
   );
 
   useEffect(() => {
-    if (!isDirty || isPending || isError) return;
+    if (!enabled || !isDirty || isPending || isError) return;
     const timeout = setTimeout(() => {
       save().catch(() => {
         // Ошибка отображается через состояние мутации.
@@ -72,9 +74,10 @@ export function useAdventurePersistence({ initialDraft, graph, adventureId, user
     }, AUTOSAVE_DELAY_MS);
 
     return () => clearTimeout(timeout);
-  }, [isDirty, isError, isPending, save]);
+  }, [enabled, isDirty, isError, isPending, save]);
 
   return {
+    currentDraft,
     error,
     isDirty,
     isError,

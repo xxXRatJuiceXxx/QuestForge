@@ -72,6 +72,7 @@
 }
 
 .adventure-editor__conflict,
+.adventure-editor__recovery,
 .adventure-editor__error {
   position: absolute;
   top: 20px;
@@ -93,25 +94,29 @@
   box-shadow: 0 8px 32px #00000050;
 }
 
-.adventure-editor__conflict {
+.adventure-editor__conflict,
+.adventure-editor__recovery {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 12px;
 }
 
-.adventure-editor__conflict strong {
+.adventure-editor__conflict strong,
+.adventure-editor__recovery strong {
   color: var(--gold);
   font-size: 16px;
 }
 
-.adventure-editor__conflict p {
+.adventure-editor__conflict p,
+.adventure-editor__recovery p {
   margin: 0;
   font-size: 14px;
   line-height: 1.5;
 }
 
-.adventure-editor__conflict button {
+.adventure-editor__conflict button,
+.adventure-editor__recovery button {
   padding: 10px 16px;
   border: 1px solid var(--gold);
   border-radius: 8px;
@@ -123,7 +128,8 @@
   transition: background-color 150ms ease;
 }
 
-.adventure-editor__conflict button:hover:not(:disabled) {
+.adventure-editor__conflict button:hover:not(:disabled),
+.adventure-editor__recovery button:hover:not(:disabled) {
   background: #d7b77820;
 }
 
@@ -139,4 +145,10 @@
 
 .adventure-editor__conflict-error {
   color: #df7878;
+}
+
+.adventure-editor__recovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
