@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { graphToDraft } from '@web/adventures/editor/model/adventure-editor.mapper.ts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { saveAdventureDraft } from '@web/common/api/adventure/draft/adventure-draft.api.ts';
+import { AuthApiError } from '@web/common/api/auth/auth.api.error.ts';
 
 const AUTOSAVE_DELAY_MS = 2000;
 
@@ -16,21 +17,24 @@ interface AdventurePersistenceOptions {
 
 interface AdventurePersistenceResult {
   save: () => Promise<void>;
+  resetPersistence: (draft: AdventureDraft) => void;
   isDirty: boolean;
   isSaving: boolean;
   isError: boolean;
   error: Error | null;
+  isConflict: boolean;
 }
 
 export function useAdventurePersistence({ initialDraft, graph, adventureId, userId }: AdventurePersistenceOptions): AdventurePersistenceResult {
   const [savedDraft, setSavedDraft] = useState(initialDraft);
+  const savingPromise = useRef<Promise<void> | null>(null);
   const { nodes, edges } = graph;
   const queryClient = useQueryClient();
 
   const currentDraft = useMemo(() => graphToDraft({ nodes, edges }, savedDraft.draftRevision), [nodes, edges, savedDraft.draftRevision]);
   const isDirty = useMemo(() => hasDraftChanges(savedDraft, currentDraft), [savedDraft, currentDraft]);
 
-  const { mutateAsync, error, isError, isPending } = useMutation({
+  const { mutateAsync, error, isError, isPending, reset } = useMutation({
     mutationFn: (draft: AdventureDraft) => saveAdventureDraft(adventureId, draft),
     onSuccess: (response) => {
       setSavedDraft(response);
@@ -38,28 +42,45 @@ export function useAdventurePersistence({ initialDraft, graph, adventureId, user
     },
   });
 
-  const savingPromise = useRef<Promise<void> | null>(null);
-  const save = useCallback(() => {
+  const isConflict = error instanceof AuthApiError && error.status === 409;
+  const save = useCallback((): Promise<void> => {
+    if (isConflict) return Promise.resolve();
     if (savingPromise.current) return savingPromise.current;
     if (!isDirty) return Promise.resolve();
     savingPromise.current = mutateAsync(currentDraft)
       .then(() => undefined)
-      .finally(() => (savingPromise.current = null));
+      .finally(() => {
+        savingPromise.current = null;
+      });
     return savingPromise.current;
-  }, [isDirty, currentDraft, mutateAsync]);
+  }, [isConflict, isDirty, mutateAsync, currentDraft]);
+
+  const resetPersistence = useCallback(
+    (draft: AdventureDraft) => {
+      setSavedDraft(draft);
+      reset();
+    },
+    [reset],
+  );
 
   useEffect(() => {
     if (!isDirty || isPending || isError) return;
     const timeout = setTimeout(() => {
-      save().catch(() => {});
+      save().catch(() => {
+        // Ошибка отображается через состояние мутации.
+      });
     }, AUTOSAVE_DELAY_MS);
+
     return () => clearTimeout(timeout);
   }, [isDirty, isError, isPending, save]);
+
   return {
     error,
     isDirty,
     isError,
     isSaving: isPending,
     save,
+    isConflict,
+    resetPersistence,
   };
 }

@@ -60,6 +60,11 @@ export function useAdventureHistory(initialGraph: AdventureGraph) {
     dispatch({ type: 'DELETE_ELEMENTS', nodes, edges });
   }, []);
 
+  const resetHistory = useCallback((graph: AdventureGraph) => {
+    initialPositions.current.clear();
+    dispatch({ type: 'RESET', graph });
+  }, []);
+
   const canUndo = state.past.length > 0;
   const canRedo = state.future.length > 0;
 
@@ -76,5 +81,6 @@ export function useAdventureHistory(initialGraph: AdventureGraph) {
     onNodesChange,
     onEdgesChange,
     onDelete,
+    resetHistory,
   };
 }

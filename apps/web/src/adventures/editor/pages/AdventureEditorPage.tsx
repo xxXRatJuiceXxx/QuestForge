@@ -3,7 +3,7 @@ import { QueryStatus } from '@web/common/ui/QueryStatus.tsx';
 import { skipToken, useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
-import { canonicalUuidSchema } from '@questforge/adventure-core';
+import { type AdventureDraft, canonicalUuidSchema } from '@questforge/adventure-core';
 import { withNavigate, type WithNavigateProps } from '@web/common/hooks/withNavigate.tsx';
 import { getAdventureDraft } from '@web/common/api/adventure/draft/adventure-draft.api.ts';
 import { appRouteTree } from '@web/common/router/router.config.tsx';
@@ -21,10 +21,16 @@ interface AdventureEditorPageProps {
 function AdventureEditorPageElement({ userId, params }: AdventureEditorPageProps & WithNavigateProps<'adventureId'>) {
   const { data: adventureId } = canonicalUuidSchema.safeParse(params.adventureId);
   const { adventures } = appRouteTree.authenticated.children;
-  const { isPending, data, isError, refetch } = useQuery({
+  const { isPending, data, refetch } = useQuery({
     queryKey: ['adventures', userId, adventureId, 'draft'],
     queryFn: adventureId ? () => getAdventureDraft(adventureId) : skipToken,
   });
+
+  const reloadDraft = async (): Promise<AdventureDraft> => {
+    const result = await refetch({ throwOnError: true });
+    if (!result.data) throw new Error('Failed to reload adventure draft');
+    return result.data;
+  };
 
   return (
     <section className="adventure-editor-page" aria-labelledby="adventure-editor-heading">
@@ -39,11 +45,11 @@ function AdventureEditorPageElement({ userId, params }: AdventureEditorPageProps
           <QueryStatus error="Некорректный ID приключения" />
         ) : isPending ? (
           <QueryStatus />
-        ) : isError ? (
+        ) : !data ? (
           <QueryStatus error="Не удалось загрузить черновик" retry={() => void refetch()} />
         ) : (
           <Suspense fallback={<QueryStatus />}>
-            <AdventureEditor key={userId + ':' + adventureId + ':' + data.draftRevision} adventureDraft={data} adventureId={adventureId} userId={userId} />
+            <AdventureEditor key={`${userId}:${adventureId}`} adventureId={adventureId} userId={userId} adventureDraft={data} reloadDraft={reloadDraft} />
           </Suspense>
         )}
       </div>
